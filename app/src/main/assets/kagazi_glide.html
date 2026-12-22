@@ -1,695 +1,3397 @@
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kagazi Glide</title>
-  <style>
-    :root {
-      --bg-top: #7ec8e3;
-      --bg-bottom: #f7e6c4;
-      --panel: rgba(16, 24, 39, 0.72);
-      --panel-border: rgba(255, 255, 255, 0.2);
-      --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.78);
-      --accent: #ffbe3b;
-      --accent-2: #38bdf8;
-      --danger: #fb7185;
-      --ok: #34d399;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Kagazi Glide - Origami Paper Plane Adventure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           BASE STYLES & HANDCRAFTED PAPER DIORAMA THEME
+           ========================================================================== */
+        :root {
+            --paper-bg: rgba(250, 246, 240, 0.94);
+            --paper-solid: #faf6f0;
+            --paper-ink: #1e293b;
+            --paper-accent: #e11d48;
+            --paper-gold: #f59e0b;
+            --paper-cyan: #0ea5e9;
+            --paper-shadow: rgba(15, 23, 42, 0.18);
+        }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0f172a;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: var(--text);
-      touch-action: none;
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0f172a;
+            color: var(--paper-ink);
+            touch-action: none;
+        }
 
-    canvas#game {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+        #game-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
 
-    .hud {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
-    }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
 
-    .hud-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+        /* ==========================================================================
+           GLASSMORPHIC PAPER HUD & OVERLAYS
+           ========================================================================== */
+        .ui-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: env(safe-area-inset-top, 14px) 14px env(safe-area-inset-bottom, 14px) 14px;
+            z-index: 10;
+        }
 
-    .pill-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+        .interactive {
+            pointer-events: auto;
+        }
 
-    .pill {
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      backdrop-filter: blur(8px);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-    }
+        .hidden {
+            display: none !important;
+        }
 
-    .pill strong {
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
+        /* HUD Bar */
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            gap: 8px;
+        }
 
-    .icon-btn {
-      pointer-events: auto;
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
-    .icon-btn:active {
-      transform: scale(0.95);
-    }
+        .paper-badge {
+            background: var(--paper-bg);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            border-radius: 14px;
+            padding: 7px 12px;
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.14), 0 10px 20px rgba(0, 0, 0, 0.14);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: var(--paper-ink);
+            position: relative;
+        }
 
-    .dash-bar-wrap {
-      width: 140px;
-      height: 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      overflow: hidden;
-    }
+        .paper-badge::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 9px;
+            height: 9px;
+            background: linear-gradient(225deg, rgba(15, 23, 42, 0.12) 50%, transparent 50%);
+            border-top-right-radius: 12px;
+        }
 
-    .dash-bar {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
-      transition: width 0.08s linear;
-    }
+        .score-val {
+            font-size: 1.3rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+        }
 
-    .overlay {
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(9, 13, 24, 0.52);
-      backdrop-filter: blur(6px);
-      pointer-events: auto;
-    }
+        .zone-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #475569;
+            background: rgba(226, 232, 240, 0.75);
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
 
-    .overlay.active {
-      display: flex;
-    }
+        .combo-pill {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: white;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(234, 88, 12, 0.45);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
 
-    .card {
-      width: 100%;
-      max-width: 430px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
+        .combo-pop {
+            transform: scale(1.3);
+        }
 
-    .card h1 {
-      margin: 0 0 4px;
-      font-size: 26px;
-      letter-spacing: -0.02em;
-    }
+        /* Active Power-Up Pills in HUD */
+        .powerup-pill {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            color: #ffffff;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            animation: pulseBadge 1.2s infinite ease-in-out;
+        }
 
-    .card p {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.45;
-    }
+        .powerup-shield {
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            border: 1.5px solid #bae6fd;
+        }
 
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
+        .powerup-magnet {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            border: 1.5px solid #fef08a;
+        }
 
-    .btn {
-      flex: 1 1 46%;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      color: #0f172a;
-      background: var(--accent);
-    }
+        @keyframes pulseBadge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
 
-    .btn.secondary {
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
+        /* Boost Meter */
+        .boost-container {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 96px;
+        }
 
-    .btn.cyan {
-      background: var(--accent-2);
-      color: #062033;
-    }
+        .boost-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+        }
 
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+        .boost-track {
+            width: 100%;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.14);
+        }
 
-    .section-title {
-      margin: 14px 0 8px;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-    }
+        .boost-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+            border-radius: 999px;
+            transition: width 0.08s linear;
+        }
 
-    .skin-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
+        .boost-fill.ready {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+        }
 
-    .skin-item {
-      border-radius: 14px;
-      padding: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
-    }
+        /* Icon Buttons */
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--paper-bg);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 5px 0 rgba(15, 23, 42, 0.16), 0 8px 16px rgba(0,0,0,0.14);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--paper-ink);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
 
-    .skin-item.selected {
-      border-color: var(--accent);
-      background: rgba(255, 190, 59, 0.14);
-    }
+        .icon-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(15, 23, 42, 0.16);
+        }
 
-    .skin-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-    }
+        /* Center Screens (Start, Pause, Game Over) */
+        .modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.28);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 20;
+            overflow-y: auto;
+        }
 
-    .swatch {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.6);
-    }
+        .origami-card {
+            background: var(--paper-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            width: 100%;
+            max-width: 440px;
+            max-height: 94vh;
+            overflow-y: auto;
+            border-radius: 24px;
+            padding: 22px 20px;
+            box-shadow:
+                0 10px 0 rgba(203, 213, 225, 0.92),
+                0 24px 48px rgba(15, 23, 42, 0.36),
+                inset 0 2px 0 rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            text-align: center;
+            position: relative;
+            animation: cardFoldIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
 
-    .skin-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
+        /* Custom subtle scrollbar inside modal if small screen */
+        .origami-card::-webkit-scrollbar {
+            width: 5px;
+        }
+        .origami-card::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 999px;
+        }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+        @keyframes cardFoldIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
 
-    .stat-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-    }
+        .game-subtitle {
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--paper-accent);
+        }
 
-    .stat-box .val {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--accent);
-    }
+        .game-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            line-height: 1.05;
+            color: var(--paper-ink);
+            letter-spacing: -1px;
+            margin: 2px 0 8px;
+        }
 
-    .stat-box .lbl {
-      font-size: 11px;
-      color: var(--muted);
-    }
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0 14px;
+        }
 
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: max(20px, env(safe-area-inset-bottom));
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s ease;
-      z-index: 40;
-    }
+        .stat-box {
+            flex: 1;
+            background: rgba(241, 245, 249, 0.85);
+            border-radius: 14px;
+            padding: 8px 10px;
+            border: 1.5px solid rgba(226, 232, 240, 0.9);
+        }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
+        .stat-box-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #64748b;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-box-val {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: var(--paper-ink);
+            margin-top: 1px;
+        }
+
+        /* Hangar Tabs (Planes vs Wing Trails) */
+        .hangar-tabs {
+            display: flex;
+            background: #e2e8f0;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            gap: 4px;
+        }
+
+        .hangar-tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 7px 10px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .hangar-tab.active {
+            background: #ffffff;
+            color: var(--paper-ink);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+        }
+
+        .skin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .skin-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 8px 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            position: relative;
+        }
+
+        .skin-card.selected {
+            border-color: #0ea5e9;
+            background: #f0f9ff;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.22);
+        }
+
+        .skin-card.locked {
+            opacity: 0.85;
+            background: #f8fafc;
+        }
+
+        .skin-name {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--paper-ink);
+            line-height: 1.15;
+        }
+
+        .skin-status {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #0284c7;
+        }
+
+        .skin-card.locked .skin-status {
+            color: #d97706;
+        }
+
+        /* Mini-Missions Panel */
+        .missions-box {
+            background: rgba(248, 250, 252, 0.9);
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .missions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #475569;
+            margin-bottom: 7px;
+        }
+
+        .mission-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 0;
+            border-top: 1px dashed #e2e8f0;
+            font-size: 0.78rem;
+        }
+
+        .mission-item:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .mission-title {
+            font-weight: 700;
+            color: var(--paper-ink);
+        }
+
+        .mission-progress-bar {
+            width: 100%;
+            height: 5px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            margin-top: 3px;
+            overflow: hidden;
+        }
+
+        .mission-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .mission-reward-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-family: inherit;
+            font-size: 0.72rem;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+            animation: pulseBadge 1.1s infinite;
+        }
+
+        .mission-reward-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #d97706;
+            white-space: nowrap;
+        }
+
+        /* Tactile Primary Button */
+        .btn-primary {
+            width: 100%;
+            padding: 15px 22px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #9f1239, 0 12px 24px rgba(225, 29, 72, 0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #9f1239, 0 6px 12px rgba(225, 29, 72, 0.3);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            margin-top: 9px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--paper-ink);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #cbd5e1;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-secondary:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+
+        /* Controls Hint */
+        .controls-hint {
+            margin-top: 11px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: #64748b;
+            line-height: 1.4;
+        }
+
+        .controls-hint strong {
+            color: var(--paper-ink);
+        }
+
+        /* Toast Notification */
+        #toast-msg {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(15, 23, 42, 0.94);
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            z-index: 50;
+            white-space: nowrap;
+        }
+
+        #toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 400px) {
+            .game-title { font-size: 1.95rem; }
+            .origami-card { padding: 18px 14px; }
+            .paper-badge { padding: 6px 9px; font-size: 0.88rem; }
+            .score-val { font-size: 1.12rem; }
+            .skin-grid { gap: 6px; }
+        }
+    </style>
 </head>
 <body>
-  <canvas id="game"></canvas>
 
-  <div class="hud">
-    <div class="hud-top">
-      <div class="pill-group">
-        <div class="pill">Score <strong id="hudScore">0</strong></div>
-        <div class="pill">Seals <strong id="hudSeals">0</strong></div>
-        <div class="pill">x<strong id="hudCombo">1</strong></div>
-      </div>
-      <div class="pill-group">
-        <div class="dash-bar-wrap" title="Fold Dash (Double-Tap)">
-          <div class="dash-bar" id="dashBar"></div>
+<div id="game-wrapper">
+    <!-- Main HTML5 Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- In-Game HUD -->
+    <div id="hud-layer" class="ui-layer hidden">
+        <div class="hud-top">
+            <div class="hud-group">
+                <!-- Distance / Score + Zone -->
+                <div class="paper-badge">
+                    <span id="hud-score" class="score-val">0</span>
+                    <span id="hud-combo" class="combo-pill hidden">x1</span>
+                    <span id="hud-zone" class="zone-tag">SUNRISE</span>
+                </div>
+
+                <!-- Golden Seals / Stars -->
+                <div class="paper-badge">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="#f59e0b" stroke="#b45309" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    <span id="hud-stars">0</span>
+                </div>
+
+                <!-- Dash Boost Meter -->
+                <div class="paper-badge">
+                    <div class="boost-container">
+                        <div class="boost-label">
+                            <span>FOLD DASH</span>
+                            <span id="boost-status-text">READY</span>
+                        </div>
+                        <div class="boost-track">
+                            <div id="boost-fill" class="boost-fill ready"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Power-ups Indicators -->
+                <div id="hud-shield-pill" class="powerup-pill powerup-shield hidden">
+                    <span>🛡️ SHIELD</span>
+                </div>
+                <div id="hud-magnet-pill" class="powerup-pill powerup-magnet hidden">
+                    <span>🧲 <span id="hud-magnet-sec">8s</span></span>
+                </div>
+            </div>
+
+            <!-- Audio & Pause Controls -->
+            <div class="hud-group interactive">
+                <button id="btn-mute-hud" class="icon-btn" aria-label="Toggle Sound">
+                    <svg class="icon-sound-on" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <svg class="icon-sound-off hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+
+                <button id="btn-pause" class="icon-btn" aria-label="Pause Game">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+                        <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+                    </svg>
+                </button>
+            </div>
         </div>
-        <button class="icon-btn" id="btnMute" type="button">Sound</button>
-        <button class="icon-btn" id="btnPause" type="button">Pause</button>
-      </div>
     </div>
-  </div>
 
-  <!-- Start / Hangar Overlay -->
-  <div class="overlay active" id="startOverlay">
-    <div class="card">
-      <h1>Kagazi Glide</h1>
-      <p>Hold to climb, release to glide. Double-tap for <strong>Fold Dash</strong>. Skim obstacles for close-shave combos.</p>
+    <!-- Start Screen Modal -->
+    <div id="start-screen" class="modal-backdrop interactive">
+        <div class="origami-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="game-subtitle">3D ORIGAMI DIORAMA</span>
+                <button id="btn-mute-start" class="icon-btn" style="width:34px; height:34px; border-radius:10px;" aria-label="Toggle Sound">
+                    <svg class="icon-sound-on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg class="icon-sound-off hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+            </div>
+            <h1 class="game-title">Kagazi Glide</h1>
 
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="val" id="bestScoreVal">0</div>
-          <div class="lbl">Best</div>
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-box-label">Best Distance</div>
+                    <div id="start-best-score" class="stat-box-val">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Golden Seals</div>
+                    <div id="start-total-stars" class="stat-box-val" style="color:#d97706;">0</div>
+                </div>
+            </div>
+
+            <!-- Hangar Tabs: Planes & Wing Trails -->
+            <div class="hangar-tabs">
+                <button id="tab-planes" class="hangar-tab active">✈️ Paper Planes</button>
+                <button id="tab-trails" class="hangar-tab">✨ Wing Trails</button>
+            </div>
+
+            <div id="hangar-grid" class="skin-grid">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Daily Mini-Missions -->
+            <div class="missions-box">
+                <div class="missions-header">
+                    <span>🎯 Flight Missions</span>
+                    <span style="color:#0ea5e9;">Earn Bonus Seals</span>
+                </div>
+                <div id="start-missions-list"></div>
+            </div>
+
+            <button id="btn-play" class="btn-primary">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                LAUNCH GLIDER
+            </button>
+
+            <div class="controls-hint">
+                <strong>Hold</strong> Touch / Click / Space to Glide Up &bull; <strong>Release</strong> to Dive<br>
+                <strong>Double-Tap</strong> for Fold Dash &bull; Fly through <strong>Wind Rings</strong> for Combo!
+            </div>
         </div>
-        <div class="stat-box">
-          <div class="val" id="totalSealsVal">0</div>
-          <div class="lbl">Seals</div>
-        </div>
-        <div class="stat-box">
-          <div class="val" id="zoneNameVal">Sunrise</div>
-          <div class="lbl">Zone</div>
-        </div>
-      </div>
-
-      <div class="section-title">Paper Planes</div>
-      <div class="skin-grid" id="skinGrid"></div>
-
-      <div class="btn-row">
-        <button class="btn" id="btnPlay" type="button">Launch Flight</button>
-        <button class="btn cyan" id="btnHangarAd" type="button">+50 Seals (Ad)</button>
-      </div>
     </div>
-  </div>
 
-  <!-- Pause Overlay -->
-  <div class="overlay" id="pauseOverlay">
-    <div class="card">
-      <h1>Paused</h1>
-      <p>Your flight is safely suspended.</p>
-      <div class="btn-row">
-        <button class="btn" id="btnResume" type="button">Resume</button>
-        <button class="btn secondary" id="btnRestartPause" type="button">Restart</button>
-      </div>
+    <!-- Pause Screen Modal -->
+    <div id="pause-screen" class="modal-backdrop interactive hidden">
+        <div class="origami-card" style="max-width:340px;">
+            <div class="game-subtitle">FLIGHT PAUSED</div>
+            <h2 class="game-title" style="font-size:1.95rem;">Suspended in Breeze</h2>
+            <p style="color:#64748b; font-size:0.88rem; margin-bottom:18px;">Your paper glider is waiting for your command.</p>
+            <button id="btn-resume" class="btn-primary">RESUME FLIGHT</button>
+            <button id="btn-quit-menu" class="btn-secondary">HANGAR / MAIN MENU</button>
+        </div>
     </div>
-  </div>
 
-  <!-- Game Over Overlay -->
-  <div class="overlay" id="overOverlay">
-    <div class="card">
-      <h1>Flight Ended</h1>
-      <p id="overReason">Touched a storm cloud.</p>
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="val" id="finalScore">0</div>
-          <div class="lbl">Score</div>
+    <!-- Game Over Modal -->
+    <div id="gameover-screen" class="modal-backdrop interactive hidden">
+        <div class="origami-card">
+            <div id="new-best-badge" class="game-subtitle hidden" style="color:#d97706;">★ NEW DISTANCE RECORD! ★</div>
+            <h2 class="game-title" style="font-size:2rem;">Paper Crumpled!</h2>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-box-label">Distance</div>
+                    <div id="over-score" class="stat-box-val">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Best</div>
+                    <div id="over-best" class="stat-box-val">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Seals</div>
+                    <div id="over-stars" class="stat-box-val" style="color:#d97706;">+0</div>
+                </div>
+            </div>
+
+            <!-- Mission Progress Summary -->
+            <div class="missions-box">
+                <div class="missions-header">
+                    <span>🎯 Mission Progress</span>
+                </div>
+                <div id="over-missions-list"></div>
+            </div>
+
+            <button id="btn-restart" class="btn-primary">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                FLY AGAIN
+            </button>
+            <button id="btn-over-menu" class="btn-secondary">HANGAR & CUSTOMIZE</button>
         </div>
-        <div class="stat-box">
-          <div class="val" id="runSeals">0</div>
-          <div class="lbl">Run Seals</div>
-        </div>
-        <div class="stat-box">
-          <div class="val" id="finalBest">0</div>
-          <div class="lbl">Best</div>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn cyan" id="btnReviveAd" type="button">Revive (Ad)</button>
-        <button class="btn" id="btnRetry" type="button">Fly Again</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn secondary" id="btnHome" type="button">Hangar</button>
-      </div>
     </div>
-  </div>
 
-  <div class="toast" id="toast"></div>
+    <!-- Non-intrusive Toast Notification -->
+    <div id="toast-msg"></div>
+</div>
 
-  <script>
-    (() => {
-      const STORAGE_KEY = 'kagazi_glide_save_v1';
-      const PLANES = [
-        { id: 'classic', name: 'Classic White', cost: 0, fill: '#f8fafc', shade: '#cbd5e1', trail: '#ffffff' },
-        { id: 'crimson', name: 'Crimson Crane', cost: 80, fill: '#fb7185', shade: '#be123c', trail: '#fda4af' },
-        { id: 'royal', name: 'Royal Gold', cost: 180, fill: '#fde047', shade: '#ca8a04', trail: '#fef08a' },
-        { id: 'neon', name: 'Midnight Neon', cost: 300, fill: '#38bdf8', shade: '#0284c7', trail: '#7dd3fc' },
-        { id: 'emerald', name: 'Emerald Kite', cost: 450, fill: '#34d399', shade: '#059669', trail: '#6ee7b7' }
-      ];
+<script>
+/**
+ * ============================================================================
+ * KAGAZI GLIDE - Enhanced 3D Origami Paper Diorama Arcade Engine
+ * Self-contained single-file HTML5 Canvas + Web Audio Synthesizer + GameBridge
+ * ============================================================================
+ */
 
-      const ZONES = [
-        { name: 'Sunrise', top: '#38bdf8', bottom: '#fde68a', mountain: '#475569' },
-        { name: 'Azure', top: '#0284c7', bottom: '#bae6fd', mountain: '#334155' },
-        { name: 'Sunset', top: '#7c3aed', bottom: '#fb923c', mountain: '#312e81' },
-        { name: 'Lantern Night', top: '#090d16', bottom: '#1e1b4b', mountain: '#0f172a' }
-      ];
+(function () {
+    'use strict';
 
-      const defaultSave = {
-        bestScore: 0,
-        seals: 0,
-        unlocked: ['classic'],
-        selectedPlane: 'classic',
-        muted: false
-      };
+    /* ========================================================================
+       1. HOST APP / ANDROID WEBVIEW / SDK BRIDGE (window.GameBridge)
+       Preserved 100% compatible for Play Store & Gaming App WebView embedding.
+       ======================================================================== */
+    const GameBridge = {
+        callbacks: {
+            onGameStart: [],
+            onScoreUpdate: [],
+            onGameOver: []
+        },
 
-      function loadSave() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...defaultSave };
-          const parsed = JSON.parse(raw);
-          return {
-            bestScore: Number(parsed.bestScore) || 0,
-            seals: Number(parsed.seals) || 0,
-            unlocked: Array.isArray(parsed.unlocked) && parsed.unlocked.length ? parsed.unlocked : ['classic'],
-            selectedPlane: parsed.selectedPlane || 'classic',
-            muted: Boolean(parsed.muted)
-          };
-        } catch (_) {
-          return { ...defaultSave };
+        on(event, fn) {
+            if (this.callbacks[event] && typeof fn === 'function') {
+                this.callbacks[event].push(fn);
+            }
+        },
+
+        emit(event, payload = {}) {
+            const message = {
+                source: 'KagaziGlide',
+                event: event,
+                timestamp: Date.now(),
+                data: payload
+            };
+
+            if (this.callbacks[event]) {
+                this.callbacks[event].forEach(cb => {
+                    try { cb(payload); } catch (e) { console.warn('GameBridge callback error:', e); }
+                });
+            }
+
+            try {
+                if (window.parent && window.parent !== window) {
+                    window.parent.postMessage(message, '*');
+                }
+                window.postMessage(message, '*');
+            } catch (e) {}
+
+            try {
+                if (window.AndroidBridge && typeof window.AndroidBridge.onGameEvent === 'function') {
+                    window.AndroidBridge.onGameEvent(JSON.stringify(message));
+                }
+            } catch (e) {}
+        },
+
+        pauseGame() {
+            if (typeof Game !== 'undefined' && Game.state === 'PLAYING') {
+                Game.setPaused(true);
+            }
+        },
+
+        resumeGame() {
+            if (typeof Game !== 'undefined' && Game.state === 'PAUSED') {
+                Game.setPaused(false);
+            }
+        },
+
+        grantBonusStars(amount = 25) {
+            if (typeof SaveData !== 'undefined') {
+                SaveData.stars += Number(amount) || 0;
+                SaveData.save();
+                UI.refreshMenuStats();
+                UI.showToast(`+${amount} Golden Seals Received!`);
+            }
         }
-      }
+    };
 
-      let save = loadSave();
-      function persistSave() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {}
-      }
+    window.GameBridge = GameBridge;
 
-      // Simple Web Audio synth
-      let audioCtx = null;
-      function beep(freq = 520, duration = 0.08, type = 'triangle', gainVal = 0.06) {
-        if (save.muted) return;
-        try {
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type;
-          osc.frequency.value = freq;
-          gain.gain.value = gainVal;
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + duration);
-        } catch (_) {}
-      }
+    /* ========================================================================
+       2. PROCEDURAL WEB AUDIO SYNTHESIZER (UPGRADED SOUND EFFECTS)
+       Zero external audio files; generates tactile paper, chimes & zings.
+       ======================================================================== */
+    const SoundFX = {
+        ctx: null,
+        muted: false,
 
-      // Toast helper
-      const toastEl = document.getElementById('toast');
-      let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
-      }
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    this.ctx = new AudioCtx();
+                }
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+        },
 
-      // Canvas setup
-      const canvas = document.getElementById('game');
-      const ctx = canvas.getContext('2d');
-      let width = 0, height = 0, dpr = 1;
+        toggleMute() {
+            this.muted = !this.muted;
+            localStorage.setItem('kagazi_muted', this.muted ? '1' : '0');
+            UI.updateMuteIcons(this.muted);
+            if (!this.muted) {
+                this.init();
+                this.playClick();
+            }
+        },
 
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      window.addEventListener('resize', resize);
-      resize();
+        loadMutePref() {
+            this.muted = localStorage.getItem('kagazi_muted') === '1';
+            UI.updateMuteIcons(this.muted);
+        },
 
-      // Game state
-      const state = {
-        mode: 'menu', // menu | playing | paused | gameover
+        playClick() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(540, now);
+            osc.frequency.exponentialRampToValueAtTime(820, now + 0.06);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.07);
+        },
+
+        playWhoosh(isDash = false) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const duration = isDash ? 0.32 : 0.16;
+
+            const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+            }
+
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(isDash ? 480 : 340, now);
+            filter.frequency.exponentialRampToValueAtTime(isDash ? 1850 : 950, now + duration);
+            filter.Q.value = 1.9;
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(isDash ? 0.25 : 0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
+        },
+
+        playStarPickup(combo = 1) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const baseFreq = 660 * Math.pow(1.06, Math.min(combo, 12));
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.setValueAtTime(baseFreq * 1.25, now + 0.055);
+
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.22);
+        },
+
+        playWindRing(combo = 1) {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const root = 440 * Math.pow(1.08, Math.min(combo, 10));
+            const notes = [root, root * 1.25, root * 1.5, root * 2];
+
+            notes.forEach((freq, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                const start = now + idx * 0.045;
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.13, start);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + 0.26);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(start);
+                osc.stop(start + 0.26);
+            });
+        },
+
+        playNearMiss() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+        },
+
+        playPowerup() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const freqs = [523.25, 659.25, 783.99, 1046.5];
+            freqs.forEach((f, i) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, now + i * 0.05);
+                gain.gain.setValueAtTime(0.14, now + i * 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.25);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now + i * 0.05);
+                osc.stop(now + i * 0.05 + 0.25);
+            });
+        },
+
+        playShieldBreak() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(620, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+        },
+
+        playCrash() {
+            if (this.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const bufferSize = Math.floor(this.ctx.sampleRate * 0.38);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                const crinkle = Math.sin(i * 0.19) > 0 ? 1 : 0.28;
+                data[i] = (Math.random() * 2 - 1) * crinkle * Math.pow(1 - i / bufferSize, 1.4);
+            }
+
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.setValueAtTime(400, now);
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.28, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
+        }
+    };
+
+    /* ========================================================================
+       3. PLANE SKINS, WING TRAILS, MISSIONS & LOCALSTORAGE PERSISTENCE
+       ======================================================================== */
+    const PLANE_SKINS = [
+        {
+            id: 'classic',
+            name: 'Classic White',
+            cost: 0,
+            topColor: '#ffffff',
+            midColor: '#e2e8f0',
+            bottomColor: '#cbd5e1',
+            trimColor: '#38bdf8'
+        },
+        {
+            id: 'crimson',
+            name: 'Crimson Crane',
+            cost: 30,
+            topColor: '#fb7185',
+            midColor: '#e11d48',
+            bottomColor: '#9f1239',
+            trimColor: '#fef08a'
+        },
+        {
+            id: 'gold',
+            name: 'Royal Gold',
+            cost: 75,
+            topColor: '#fde047',
+            midColor: '#f59e0b',
+            bottomColor: '#b45309',
+            trimColor: '#ffffff'
+        },
+        {
+            id: 'midnight',
+            name: 'Midnight Neon',
+            cost: 140,
+            topColor: '#38bdf8',
+            midColor: '#1d4ed8',
+            bottomColor: '#1e1b4b',
+            trimColor: '#f43f5e'
+        },
+        {
+            id: 'emerald',
+            name: 'Emerald Dragon',
+            cost: 220,
+            topColor: '#6ee7b7',
+            midColor: '#059669',
+            bottomColor: '#064e3b',
+            trimColor: '#fde047'
+        }
+    ];
+
+    const WING_TRAILS = [
+        {
+            id: 'wind',
+            name: 'Wind White',
+            cost: 0,
+            color: 'rgba(255, 255, 255, 0.8)',
+            particleColor: '#ffffff',
+            previewHex: '#cbd5e1'
+        },
+        {
+            id: 'sakura',
+            name: 'Sakura Petals',
+            cost: 40,
+            color: 'rgba(251, 113, 133, 0.82)',
+            particleColor: '#fda4af',
+            previewHex: '#fb7185'
+        },
+        {
+            id: 'sparks',
+            name: 'Golden Sparks',
+            cost: 90,
+            color: 'rgba(251, 191, 36, 0.85)',
+            particleColor: '#fde047',
+            previewHex: '#f59e0b'
+        },
+        {
+            id: 'aurora',
+            name: 'Cyan Aurora',
+            cost: 150,
+            color: 'rgba(56, 189, 248, 0.85)',
+            particleColor: '#7dd3fc',
+            previewHex: '#0ea5e9'
+        }
+    ];
+
+    const MISSION_TEMPLATES = [
+        { id: 'rings', label: 'Fly through {target} Wind Rings', targets: [3, 5, 8], reward: 20 },
+        { id: 'nearmiss', label: 'Get {target} Near-Miss Close Shaves', targets: [2, 4, 6], reward: 25 },
+        { id: 'seals', label: 'Collect {target} Golden Seals', targets: [15, 25, 40], reward: 20 },
+        { id: 'dash', label: 'Use Fold Dash {target} times', targets: [2, 4, 6], reward: 15 },
+        { id: 'distance', label: 'Glide {target}m in a single flight', targets: [350, 650, 1000], reward: 30 }
+    ];
+
+    const SaveData = {
+        bestScore: 0,
+        stars: 0,
+        unlockedSkins: ['classic'],
+        selectedSkin: 'classic',
+        unlockedTrails: ['wind'],
+        selectedTrail: 'wind',
+        missions: [],
+
+        load() {
+            try {
+                const raw = localStorage.getItem('kagazi_glide_save_v2') || localStorage.getItem('kagazi_glide_save_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    this.bestScore = Number(parsed.bestScore) || 0;
+                    this.stars = Number(parsed.stars) || 0;
+                    if (Array.isArray(parsed.unlockedSkins) && parsed.unlockedSkins.length) {
+                        this.unlockedSkins = parsed.unlockedSkins;
+                    }
+                    if (parsed.selectedSkin && PLANE_SKINS.some(s => s.id === parsed.selectedSkin)) {
+                        this.selectedSkin = parsed.selectedSkin;
+                    }
+                    if (Array.isArray(parsed.unlockedTrails) && parsed.unlockedTrails.length) {
+                        this.unlockedTrails = parsed.unlockedTrails;
+                    }
+                    if (parsed.selectedTrail && WING_TRAILS.some(t => t.id === parsed.selectedTrail)) {
+                        this.selectedTrail = parsed.selectedTrail;
+                    }
+                    if (Array.isArray(parsed.missions) && parsed.missions.length === 3) {
+                        this.missions = parsed.missions;
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not load save:', e);
+            }
+
+            if (this.missions.length !== 3) {
+                this.generateInitialMissions();
+            }
+        },
+
+        generateInitialMissions() {
+            this.missions = [
+                this.createRandomMission(0, []),
+                this.createRandomMission(0, ['rings']),
+                this.createRandomMission(0, ['rings', 'nearmiss'])
+            ];
+            this.save();
+        },
+
+        createRandomMission(tier = 0, excludeTypes = []) {
+            const pool = MISSION_TEMPLATES.filter(m => !excludeTypes.includes(m.id));
+            const tpl = pool[Math.floor(Math.random() * pool.length)] || MISSION_TEMPLATES[0];
+            const safeTier = Math.min(tier, tpl.targets.length - 1);
+            const target = tpl.targets[safeTier];
+            return {
+                type: tpl.id,
+                tier: safeTier,
+                target: target,
+                progress: 0,
+                reward: tpl.reward + safeTier * 10,
+                label: tpl.label.replace('{target}', target)
+            };
+        },
+
+        recordMissionProgress(type, amount, isSingleRunMax = false) {
+            let changed = false;
+            this.missions.forEach(m => {
+                if (m.type === type && m.progress < m.target) {
+                    if (isSingleRunMax) {
+                        if (amount > m.progress) {
+                            m.progress = Math.min(m.target, Math.floor(amount));
+                            changed = true;
+                        }
+                    } else {
+                        m.progress = Math.min(m.target, m.progress + amount);
+                        changed = true;
+                    }
+                }
+            });
+            if (changed) this.save();
+        },
+
+        claimMission(index) {
+            const m = this.missions[index];
+            if (!m || m.progress < m.target) return;
+
+            this.stars += m.reward;
+            SoundFX.playPowerup();
+            UI.showToast(`Mission Complete! +${m.reward} Golden Seals!`);
+
+            const otherTypes = this.missions.filter((_, idx) => idx !== index).map(x => x.type);
+            this.missions[index] = this.createRandomMission(Math.min(2, m.tier + 1), otherTypes);
+            this.save();
+            UI.refreshMenuStats();
+        },
+
+        save() {
+            try {
+                localStorage.setItem('kagazi_glide_save_v2', JSON.stringify({
+                    bestScore: this.bestScore,
+                    stars: this.stars,
+                    unlockedSkins: this.unlockedSkins,
+                    selectedSkin: this.selectedSkin,
+                    unlockedTrails: this.unlockedTrails,
+                    selectedTrail: this.selectedTrail,
+                    missions: this.missions
+                }));
+            } catch (e) {
+                console.warn('Could not write save:', e);
+            }
+        },
+
+        getActiveSkin() {
+            return PLANE_SKINS.find(s => s.id === this.selectedSkin) || PLANE_SKINS[0];
+        },
+
+        getActiveTrail() {
+            return WING_TRAILS.find(t => t.id === this.selectedTrail) || WING_TRAILS[0];
+        }
+    };
+
+    /* ========================================================================
+       4. UI CONTROLLER
+       ======================================================================== */
+    const UI = {
+        activeHangarTab: 'planes', // 'planes' | 'trails'
+        els: {
+            hudLayer: document.getElementById('hud-layer'),
+            hudScore: document.getElementById('hud-score'),
+            hudCombo: document.getElementById('hud-combo'),
+            hudZone: document.getElementById('hud-zone'),
+            hudStars: document.getElementById('hud-stars'),
+            boostFill: document.getElementById('boost-fill'),
+            boostStatus: document.getElementById('boost-status-text'),
+            shieldPill: document.getElementById('hud-shield-pill'),
+            magnetPill: document.getElementById('hud-magnet-pill'),
+            magnetSec: document.getElementById('hud-magnet-sec'),
+
+            startScreen: document.getElementById('start-screen'),
+            startBest: document.getElementById('start-best-score'),
+            startStars: document.getElementById('start-total-stars'),
+            hangarGrid: document.getElementById('hangar-grid'),
+            tabPlanes: document.getElementById('tab-planes'),
+            tabTrails: document.getElementById('tab-trails'),
+            startMissionsList: document.getElementById('start-missions-list'),
+
+            pauseScreen: document.getElementById('pause-screen'),
+            gameoverScreen: document.getElementById('gameover-screen'),
+            newBestBadge: document.getElementById('new-best-badge'),
+            overScore: document.getElementById('over-score'),
+            overBest: document.getElementById('over-best'),
+            overStars: document.getElementById('over-stars'),
+            overMissionsList: document.getElementById('over-missions-list'),
+
+            toast: document.getElementById('toast-msg')
+        },
+        toastTimer: null,
+
+        showToast(msg) {
+            const el = this.els.toast;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(this.toastTimer);
+            this.toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        },
+
+        updateMuteIcons(isMuted) {
+            document.querySelectorAll('.icon-sound-on').forEach(el => el.classList.toggle('hidden', isMuted));
+            document.querySelectorAll('.icon-sound-off').forEach(el => el.classList.toggle('hidden', !isMuted));
+        },
+
+        refreshMenuStats() {
+            this.els.startBest.textContent = `${SaveData.bestScore.toLocaleString()}m`;
+            this.els.startStars.textContent = SaveData.stars.toLocaleString();
+            this.renderHangarItems();
+            this.renderMissions(this.els.startMissionsList);
+        },
+
+        renderHangarItems() {
+            const grid = this.els.hangarGrid;
+            grid.innerHTML = '';
+
+            if (this.activeHangarTab === 'planes') {
+                PLANE_SKINS.forEach(skin => {
+                    const isUnlocked = SaveData.unlockedSkins.includes(skin.id);
+                    const isSelected = SaveData.selectedSkin === skin.id;
+
+                    const card = document.createElement('div');
+                    card.className = `skin-card ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}`;
+
+                    const svgPreview = `
+                        <svg width="44" height="26" viewBox="0 0 60 36">
+                            <polygon points="4,18 56,16 14,32" fill="${skin.bottomColor}"/>
+                            <polygon points="14,32 56,16 20,23" fill="${skin.midColor}"/>
+                            <polygon points="4,18 56,16 20,23" fill="${skin.topColor}"/>
+                            <line x1="18" y1="20" x2="48" y2="17" stroke="${skin.trimColor}" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    `;
+
+                    const statusText = isSelected ? 'EQUIPPED' : (isUnlocked ? 'SELECT' : `★ ${skin.cost}`);
+
+                    card.innerHTML = `
+                        ${svgPreview}
+                        <div class="skin-name">${skin.name}</div>
+                        <div class="skin-status">${statusText}</div>
+                    `;
+
+                    card.addEventListener('click', () => {
+                        SoundFX.playClick();
+                        if (isUnlocked) {
+                            SaveData.selectedSkin = skin.id;
+                            SaveData.save();
+                            this.renderHangarItems();
+                        } else if (SaveData.stars >= skin.cost) {
+                            SaveData.stars -= skin.cost;
+                            SaveData.unlockedSkins.push(skin.id);
+                            SaveData.selectedSkin = skin.id;
+                            SaveData.save();
+                            SoundFX.playPowerup();
+                            this.refreshMenuStats();
+                            this.showToast(`Unlocked ${skin.name}!`);
+                        } else {
+                            this.showToast(`Need ${skin.cost - SaveData.stars} more Golden Seals!`);
+                        }
+                    });
+
+                    grid.appendChild(card);
+                });
+            } else {
+                WING_TRAILS.forEach(trail => {
+                    const isUnlocked = SaveData.unlockedTrails.includes(trail.id);
+                    const isSelected = SaveData.selectedTrail === trail.id;
+
+                    const card = document.createElement('div');
+                    card.className = `skin-card ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}`;
+
+                    const svgPreview = `
+                        <svg width="44" height="26" viewBox="0 0 60 30">
+                            <path d="M4,20 Q20,6 34,16 T56,12" fill="none" stroke="${trail.previewHex}" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="46" cy="10" r="2.5" fill="${trail.previewHex}"/>
+                            <circle cx="28" cy="22" r="2" fill="${trail.previewHex}"/>
+                        </svg>
+                    `;
+
+                    const statusText = isSelected ? 'EQUIPPED' : (isUnlocked ? 'SELECT' : `★ ${trail.cost}`);
+
+                    card.innerHTML = `
+                        ${svgPreview}
+                        <div class="skin-name">${trail.name}</div>
+                        <div class="skin-status">${statusText}</div>
+                    `;
+
+                    card.addEventListener('click', () => {
+                        SoundFX.playClick();
+                        if (isUnlocked) {
+                            SaveData.selectedTrail = trail.id;
+                            SaveData.save();
+                            this.renderHangarItems();
+                        } else if (SaveData.stars >= trail.cost) {
+                            SaveData.stars -= trail.cost;
+                            SaveData.unlockedTrails.push(trail.id);
+                            SaveData.selectedTrail = trail.id;
+                            SaveData.save();
+                            SoundFX.playPowerup();
+                            this.refreshMenuStats();
+                            this.showToast(`Unlocked ${trail.name} Trail!`);
+                        } else {
+                            this.showToast(`Need ${trail.cost - SaveData.stars} more Golden Seals!`);
+                        }
+                    });
+
+                    grid.appendChild(card);
+                });
+            }
+        },
+
+        renderMissions(container) {
+            if (!container) return;
+            container.innerHTML = '';
+
+            SaveData.missions.forEach((m, idx) => {
+                const isDone = m.progress >= m.target;
+                const pct = Math.min(100, (m.progress / m.target) * 100);
+
+                const row = document.createElement('div');
+                row.className = 'mission-item';
+                row.innerHTML = `
+                    <div style="flex:1;">
+                        <div class="mission-title">${m.label} <span style="color:#64748b; font-weight:600;">(${m.progress}/${m.target})</span></div>
+                        <div class="mission-progress-bar">
+                            <div class="mission-progress-fill" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                    ${isDone
+                        ? `<button class="mission-reward-btn" data-claim="${idx}">CLAIM ★${m.reward}</button>`
+                        : `<span class="mission-reward-tag">★${m.reward}</span>`
+                    }
+                `;
+
+                const claimBtn = row.querySelector('[data-claim]');
+                if (claimBtn) {
+                    claimBtn.addEventListener('click', () => {
+                        SaveData.claimMission(idx);
+                        this.renderMissions(this.els.overMissionsList);
+                    });
+                }
+
+                container.appendChild(row);
+            });
+        },
+
+        showScreen(screenName) {
+            this.els.hudLayer.classList.add('hidden');
+            this.els.startScreen.classList.add('hidden');
+            this.els.pauseScreen.classList.add('hidden');
+            this.els.gameoverScreen.classList.add('hidden');
+
+            if (screenName === 'PLAYING') {
+                this.els.hudLayer.classList.remove('hidden');
+            } else if (screenName === 'START') {
+                this.refreshMenuStats();
+                this.els.startScreen.classList.remove('hidden');
+            } else if (screenName === 'PAUSED') {
+                this.els.hudLayer.classList.remove('hidden');
+                this.els.pauseScreen.classList.remove('hidden');
+            } else if (screenName === 'GAMEOVER') {
+                this.renderMissions(this.els.overMissionsList);
+                this.els.gameoverScreen.classList.remove('hidden');
+            }
+        },
+
+        updateHUD(score, runStars, combo, boostCharge, isDashing, zoneName, hasShield, magnetTimer) {
+            this.els.hudScore.textContent = `${Math.floor(score).toLocaleString()}m`;
+            this.els.hudStars.textContent = runStars;
+            this.els.hudZone.textContent = zoneName;
+
+            if (combo > 1) {
+                this.els.hudCombo.textContent = `x${combo}`;
+                this.els.hudCombo.classList.remove('hidden');
+            } else {
+                this.els.hudCombo.classList.add('hidden');
+            }
+
+            const pct = Math.max(0, Math.min(100, boostCharge * 100));
+            this.els.boostFill.style.width = `${pct}%`;
+            if (isDashing) {
+                this.els.boostFill.classList.remove('ready');
+                this.els.boostStatus.textContent = 'DASHING!';
+            } else if (boostCharge >= 1) {
+                this.els.boostFill.classList.add('ready');
+                this.els.boostStatus.textContent = 'READY';
+            } else {
+                this.els.boostFill.classList.remove('ready');
+                this.els.boostStatus.textContent = `${Math.floor(pct)}%`;
+            }
+
+            this.els.shieldPill.classList.toggle('hidden', !hasShield);
+            if (magnetTimer > 0) {
+                this.els.magnetPill.classList.remove('hidden');
+                this.els.magnetSec.textContent = `${Math.ceil(magnetTimer)}s`;
+            } else {
+                this.els.magnetPill.classList.add('hidden');
+            }
+        },
+
+        popCombo() {
+            this.els.hudCombo.classList.remove('combo-pop');
+            void this.els.hudCombo.offsetWidth;
+            this.els.hudCombo.classList.add('combo-pop');
+        }
+    };
+
+    /* ========================================================================
+       5. 4 ATMOSPHERIC ZONES & COLOR INTERPOLATION
+       ======================================================================== */
+    const SKY_THEMES = [
+        {
+            name: 'SUNRISE MIST',
+            top: '#fda4af',
+            mid: '#fed7aa',
+            bottom: '#fef08a',
+            sun: '#fffbeb',
+            isNight: false,
+            mtnFar: '#9f7aea',
+            mtnNear: '#6b46c1'
+        },
+        {
+            name: 'CLEAR AZURE',
+            top: '#38bdf8',
+            mid: '#bae6fd',
+            bottom: '#f0f9ff',
+            sun: '#fde047',
+            isNight: false,
+            mtnFar: '#7dd3fc',
+            mtnNear: '#0284c7'
+        },
+        {
+            name: 'SUNSET AMBER',
+            top: '#be185d',
+            mid: '#f97316',
+            bottom: '#fde047',
+            sun: '#fff7ed',
+            isNight: false,
+            mtnFar: '#881337',
+            mtnNear: '#4c0519'
+        },
+        {
+            name: 'LANTERN NIGHT',
+            top: '#090d16',
+            mid: '#1e1b4b',
+            bottom: '#4c1d95',
+            sun: '#f8fafc',
+            isNight: true,
+            mtnFar: '#1e293b',
+            mtnNear: '#0f172a'
+        }
+    ];
+
+    function lerpColor(hexA, hexB, t) {
+        const a = parseInt(hexA.slice(1), 16);
+        const b = parseInt(hexB.slice(1), 16);
+        const rA = (a >> 16) & 255, gA = (a >> 8) & 255, bA = a & 255;
+        const rB = (b >> 16) & 255, gB = (b >> 8) & 255, bB = b & 255;
+        const r = Math.round(rA + (rB - rA) * t);
+        const g = Math.round(gA + (gB - gA) * t);
+        const bl = Math.round(bA + (bB - bA) * t);
+        return `rgb(${r},${g},${bl})`;
+    }
+
+    /* ========================================================================
+       6. MAIN 3D PAPER DIORAMA GAME ENGINE
+       ======================================================================== */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    const Game = {
+        state: 'START', // START | PLAYING | PAUSED | GAMEOVER
+        width: 0,
+        height: 0,
+        dpr: 1,
+        lastTime: 0,
+        elapsed: 0,
+
+        // Gameplay metrics
         score: 0,
-        runSeals: 0,
+        runStars: 0,
         combo: 1,
         comboTimer: 0,
-        dash: 100,
-        dashTimer: 0,
-        shield: false,
-        magnetTimer: 0,
-        shake: 0,
-        hitstop: 0,
-        revivedOnce: false,
+        lastReportedScore: 0,
+        shakeTime: 0,
+        shakeIntensity: 0,
+        hitstopTimer: 0,     // Micro-hitstop for crisp Near-Miss & Shield break feel
+        flashAlpha: 0,       // Screen flash on dash / shield break / new record
+
+        // Speed & Difficulty
+        baseSpeed: 335,
+        currentSpeed: 335,
         spawnTimer: 0,
-        worldX: 0,
-        holding: false,
-        lastTapTime: 0,
-        plane: { x: 110, y: 240, vy: 0, angle: 0, radius: 16 },
-        trail: [],
+        ringTimer: 0,
+        charmTimer: 0,
+
+        // Player (Origami Glider)
+        player: {
+            x: 120,
+            y: 250,
+            vy: 0,
+            angle: 0,
+            bank: 0,         // Expressive 3D wing roll/banking angle
+            radius: 15,
+            isHolding: false,
+            boostCharge: 1.0,
+            dashTimer: 0,
+            hasShield: false,
+            magnetTimer: 0,
+            trailTop: [],
+            trailBottom: []
+        },
+
+        // Entities
         obstacles: [],
         collectibles: [],
+        windRings: [],
+        charms: [],
+        floatingTexts: [],
         particles: [],
-        popups: []
-      };
+        clouds: [],
+        mountainsFar: [],
+        mountainsNear: [],
+        distantKites: [],
+        nightStars: [],
+        lanterns: [],
+        shootingStars: [],
 
-      function getCurrentPlane() {
-        return PLANES.find(p => p.id === save.selectedPlane) || PLANES[0];
-      }
+        init() {
+            SaveData.load();
+            SoundFX.loadMutePref();
+            this.resize();
+            window.addEventListener('resize', () => this.resize());
+            this.bindInputs();
+            this.generateBackdrop();
+            UI.showScreen('START');
 
-      function getZoneIndex() {
-        return Math.floor(state.score / 450) % ZONES.length;
-      }
-
-      // Host / Android Bridge
-      function emitHostEvent(eventName, data = {}) {
-        const payload = JSON.stringify({ event: eventName, ...data });
-        try {
-          if (window.AndroidBridge && typeof window.AndroidBridge.onGameEvent === 'function') {
-            window.AndroidBridge.onGameEvent(payload);
-          }
-        } catch (_) {}
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage(payload, '*');
-          }
-        } catch (_) {}
-      }
-
-      window.GameBridge = {
-        adReady: true,
-        pauseGame() {
-          if (state.mode === 'playing') {
-            state.mode = 'paused';
-            syncOverlays();
-          }
+            this.lastTime = performance.now();
+            requestAnimationFrame((t) => this.loop(t));
         },
-        resumeGame() {
-          if (state.mode === 'paused') {
-            state.mode = 'playing';
-            syncOverlays();
-          }
-        },
-        grantBonusStars(amount = 50) {
-          const pts = Math.max(0, Number(amount) || 0);
-          save.seals += pts;
-          persistSave();
-          syncUI();
-          showToast('+' + pts + ' Golden Seals added');
-        },
-        requestRewardedAd(placement = 'bonus_seals') {
-          const payload = JSON.stringify({ type: 'requestRewardedAd', placement });
-          try {
-            if (window.AndroidBridge && typeof window.AndroidBridge.requestRewardedAd === 'function') {
-              window.AndroidBridge.requestRewardedAd(placement);
-              return;
+
+        resize() {
+            this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+            this.width = window.innerWidth;
+            this.height = window.innerHeight;
+            canvas.width = Math.floor(this.width * this.dpr);
+            canvas.height = Math.floor(this.height * this.dpr);
+            ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+            this.player.x = Math.min(165, Math.max(85, this.width * 0.22));
+            if (this.state === 'START') {
+                this.player.y = this.height * 0.42;
             }
-          } catch (_) {}
-          try {
-            if (window.parent && window.parent !== window) {
-              window.parent.postMessage(payload, '*');
-              return;
+        },
+
+        generateBackdrop() {
+            // Layered origami clouds
+            this.clouds = [];
+            for (let i = 0; i < 7; i++) {
+                this.clouds.push({
+                    x: Math.random() * this.width,
+                    y: 40 + Math.random() * (this.height * 0.44),
+                    scale: 0.6 + Math.random() * 0.75,
+                    speed: 16 + Math.random() * 22
+                });
             }
-          } catch (_) {}
-          // Browser fallback for standalone testing
-          if (placement === 'revive') {
-            window.reviveGamePlayer();
-          } else {
-            this.grantBonusStars(50);
-          }
+
+            // Distant origami kites / pagodas silhouette details
+            this.distantKites = [];
+            for (let i = 0; i < 4; i++) {
+                this.distantKites.push({
+                    x: Math.random() * this.width,
+                    y: 70 + Math.random() * (this.height * 0.35),
+                    scale: 0.5 + Math.random() * 0.5,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 25 + Math.random() * 20
+                });
+            }
+
+            // Twinkling stars for Starry Lantern Night
+            this.nightStars = [];
+            for (let i = 0; i < 45; i++) {
+                this.nightStars.push({
+                    x: Math.random() * this.width,
+                    y: Math.random() * (this.height * 0.65),
+                    size: 1 + Math.random() * 2.2,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Glowing paper lanterns rising in night/sunset
+            this.lanterns = [];
+            for (let i = 0; i < 9; i++) {
+                this.lanterns.push({
+                    x: Math.random() * this.width,
+                    y: this.height * (0.2 + Math.random() * 0.6),
+                    vy: -14 - Math.random() * 14,
+                    scale: 0.65 + Math.random() * 0.55,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            // Parallax Far Mountains
+            this.mountainsFar = [];
+            let mx = -100;
+            while (mx < this.width + 450) {
+                const w = 190 + Math.random() * 160;
+                const h = 115 + Math.random() * 110;
+                this.mountainsFar.push({ x: mx, w, h, hasPagoda: Math.random() > 0.72 });
+                mx += w * 0.72;
+            }
+
+            // Parallax Near Mountains
+            this.mountainsNear = [];
+            mx = -100;
+            while (mx < this.width + 450) {
+                const w = 145 + Math.random() * 130;
+                const h = 75 + Math.random() * 85;
+                this.mountainsNear.push({ x: mx, w, h });
+                mx += w * 0.75;
+            }
         },
-        onAdReadyState(ready) {
-          this.adReady = Boolean(ready);
-          document.getElementById('btnHangarAd').disabled = !this.adReady;
-          document.getElementById('btnReviveAd').disabled = !this.adReady || state.revivedOnce;
+
+        startNewRun() {
+            SoundFX.init();
+            SoundFX.playWhoosh(false);
+
+            this.state = 'PLAYING';
+            this.score = 0;
+            this.runStars = 0;
+            this.combo = 1;
+            this.comboTimer = 0;
+            this.lastReportedScore = 0;
+            this.currentSpeed = Math.max(315, this.width * 0.36);
+            this.baseSpeed = this.currentSpeed;
+            this.spawnTimer = 0.85;
+            this.ringTimer = 2.6;
+            this.charmTimer = 6.5;
+            this.hitstopTimer = 0;
+            this.flashAlpha = 0;
+
+            this.player.y = this.height * 0.44;
+            this.player.vy = -125;
+            this.player.angle = -0.15;
+            this.player.bank = 0;
+            this.player.isHolding = false;
+            this.player.boostCharge = 1.0;
+            this.player.dashTimer = 0;
+            this.player.hasShield = false;
+            this.player.magnetTimer = 0;
+            this.player.trailTop = [];
+            this.player.trailBottom = [];
+
+            this.obstacles = [];
+            this.collectibles = [];
+            this.windRings = [];
+            this.charms = [];
+            this.floatingTexts = [];
+            this.particles = [];
+
+            UI.showScreen('PLAYING');
+            UI.updateHUD(0, 0, 1, 1.0, false, SKY_THEMES[0].name, false, 0);
+
+            GameBridge.emit('onGameStart', {
+                skin: SaveData.selectedSkin,
+                trail: SaveData.selectedTrail,
+                bestScore: SaveData.bestScore
+            });
         },
-        onRewardEarned(data) {
-          if (data && data.placement === 'revive') {
-            window.reviveGamePlayer();
-          }
+
+        setPaused(paused) {
+            if (paused && this.state === 'PLAYING') {
+                this.state = 'PAUSED';
+                this.player.isHolding = false;
+                UI.showScreen('PAUSED');
+            } else if (!paused && this.state === 'PAUSED') {
+                this.state = 'PLAYING';
+                this.lastTime = performance.now();
+                UI.showScreen('PLAYING');
+            }
         },
-        onAdFailed(_placement, reason) {
-          showToast('Ad unavailable (' + (reason || 'retry') + ')');
-        }
-      };
 
-      window.reviveGamePlayer = function reviveGamePlayer() {
-        if (state.revivedOnce) return;
-        state.revivedOnce = true;
-        state.mode = 'playing';
-        state.plane.y = height * 0.45;
-        state.plane.vy = -120;
-        state.shield = true;
-        state.obstacles = state.obstacles.filter(o => o.x > state.plane.x + 180);
-        syncOverlays();
-        showToast('Shield Revive Active!');
-        beep(740, 0.16, 'sine', 0.08);
-      };
+        addFloatingText(x, y, text, color = '#fbbf24') {
+            this.floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                vy: -55,
+                life: 0.95,
+                maxLife: 0.95
+            });
+        },
 
-      // UI references
-      const startOverlay = document.getElementById('startOverlay');
-      const pauseOverlay = document.getElementById('pauseOverlay');
-      const overOverlay = document.getElementById('overOverlay');
+        triggerDash() {
+            if (this.state !== 'PLAYING') return;
+            if (this.player.boostCharge >= 1.0 && this.player.dashTimer <= 0) {
+                this.player.boostCharge = 0;
+                this.player.dashTimer = 0.72;
+                this.player.vy = -50;
+                this.flashAlpha = 0.22;
+                SoundFX.playWhoosh(true);
+                SaveData.recordMissionProgress('dash', 1);
 
-      function syncOverlays() {
-        startOverlay.classList.toggle('active', state.mode === 'menu');
-        pauseOverlay.classList.toggle('active', state.mode === 'paused');
-        overOverlay.classList.toggle('active', state.mode === 'gameover');
-      }
+                this.addFloatingText(this.player.x + 20, this.player.y - 26, 'FOLD DASH!', '#fde047');
 
-      function renderSkins() {
-        const grid = document.getElementById('skinGrid');
-        grid.innerHTML = '';
-        PLANES.forEach(p => {
-          const unlocked = save.unlocked.includes(p.id);
-          const selected = save.selectedPlane === p.id;
-          const el = document.createElement('div');
-          el.className = 'skin-item' + (selected ? ' selected' : '');
-          el.innerHTML = `
-            <div class="skin-top">
-              <span>${p.name}</span>
-              <span class="swatch" style="background:${p.fill}"></span>
-            </div>
-            <div class="skin-sub">${selected ? 'Equipped' : unlocked ? 'Tap to equip' : p.cost + ' Seals'}</div>
-          `;
-          el.addEventListener('click', () => {
-            if (unlocked) {
-              save.selectedPlane = p.id;
-              persistSave();
-              renderSkins();
-              beep(620, 0.06, 'triangle', 0.05);
-            } else if (save.seals >= p.cost) {
-              save.seals -= p.cost;
-              save.unlocked.push(p.id);
-              save.selectedPlane = p.id;
-              persistSave();
-              renderSkins();
-              syncUI();
-              showToast(p.name + ' unlocked!');
-              beep(880, 0.14, 'triangle', 0.07);
+                const skin = SaveData.getActiveSkin();
+                const trail = SaveData.getActiveTrail();
+                for (let i = 0; i < 20; i++) {
+                    this.particles.push({
+                        x: this.player.x - 10,
+                        y: this.player.y + (Math.random() - 0.5) * 16,
+                        vx: -160 - Math.random() * 240,
+                        vy: (Math.random() - 0.5) * 180,
+                        size: 5 + Math.random() * 6,
+                        rot: Math.random() * Math.PI * 2,
+                        vRot: (Math.random() - 0.5) * 14,
+                        life: 0.45 + Math.random() * 0.25,
+                        maxLife: 0.7,
+                        color: i % 2 === 0 ? trail.particleColor : skin.trimColor
+                    });
+                }
+            }
+        },
+
+        consumeShield(hitX, hitY) {
+            this.player.hasShield = false;
+            this.player.dashTimer = 0.45; // Brief post-shield invulnerability
+            this.hitstopTimer = 0.055;
+            this.shakeTime = 0.28;
+            this.shakeIntensity = 8;
+            this.flashAlpha = 0.35;
+            SoundFX.playShieldBreak();
+            this.addFloatingText(this.player.x, this.player.y - 30, 'SHIELD SAVED!', '#38bdf8');
+
+            for (let i = 0; i < 22; i++) {
+                this.particles.push({
+                    x: hitX,
+                    y: hitY,
+                    vx: (Math.random() - 0.5) * 300,
+                    vy: (Math.random() - 0.5) * 300,
+                    size: 5 + Math.random() * 5,
+                    rot: Math.random() * 6,
+                    vRot: 12,
+                    life: 0.55,
+                    maxLife: 0.55,
+                    color: i % 2 === 0 ? '#38bdf8' : '#ffffff'
+                });
+            }
+        },
+
+        triggerGameOver() {
+            if (this.state === 'GAMEOVER') return;
+            this.state = 'GAMEOVER';
+            this.player.isHolding = false;
+            this.shakeTime = 0.38;
+            this.shakeIntensity = 12;
+            SoundFX.playCrash();
+
+            const finalScore = Math.floor(this.score);
+            const isNewBest = finalScore > SaveData.bestScore;
+            if (isNewBest) {
+                SaveData.bestScore = finalScore;
+                this.flashAlpha = 0.4;
+            }
+            SaveData.stars += this.runStars;
+            SaveData.recordMissionProgress('distance', finalScore, true);
+            SaveData.save();
+
+            UI.els.overScore.textContent = `${finalScore.toLocaleString()}m`;
+            UI.els.overBest.textContent = `${SaveData.bestScore.toLocaleString()}m`;
+            UI.els.overStars.textContent = `+${this.runStars}`;
+            UI.els.newBestBadge.classList.toggle('hidden', !isNewBest);
+
+            // Confetti / Paper burst
+            const skin = SaveData.getActiveSkin();
+            const burstCount = isNewBest ? 45 : 28;
+            for (let i = 0; i < burstCount; i++) {
+                this.particles.push({
+                    x: this.player.x,
+                    y: this.player.y,
+                    vx: (Math.random() - 0.35) * 350,
+                    vy: (Math.random() - 0.65) * 350,
+                    size: 6 + Math.random() * 7,
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 14,
+                    life: 0.9 + Math.random() * 0.55,
+                    maxLife: 1.45,
+                    color: [skin.topColor, skin.midColor, '#f59e0b', '#38bdf8', '#f43f5e'][i % 5]
+                });
+            }
+
+            setTimeout(() => {
+                if (this.state === 'GAMEOVER') {
+                    UI.showScreen('GAMEOVER');
+                }
+            }, 440);
+
+            GameBridge.emit('onGameOver', {
+                score: finalScore,
+                bestScore: SaveData.bestScore,
+                starsCollected: this.runStars,
+                totalStars: SaveData.stars,
+                isNewBest: isNewBest
+            });
+        },
+
+        bindInputs() {
+            let lastTapTime = 0;
+
+            const handlePressStart = (e) => {
+                if (this.state !== 'PLAYING') return;
+                if (e.target && e.target.closest('button')) return;
+
+                const now = performance.now();
+                if (now - lastTapTime < 260) {
+                    this.triggerDash();
+                } else {
+                    SoundFX.playWhoosh(false);
+                }
+                lastTapTime = now;
+                this.player.isHolding = true;
+            };
+
+            const handlePressEnd = () => {
+                this.player.isHolding = false;
+            };
+
+            canvas.addEventListener('pointerdown', handlePressStart);
+            window.addEventListener('pointerup', handlePressEnd);
+            window.addEventListener('pointercancel', handlePressEnd);
+
+            window.addEventListener('keydown', (e) => {
+                if (e.repeat) return;
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    if (this.state === 'PLAYING') {
+                        const now = performance.now();
+                        if (now - lastTapTime < 260) {
+                            this.triggerDash();
+                        } else {
+                            SoundFX.playWhoosh(false);
+                        }
+                        lastTapTime = now;
+                        this.player.isHolding = true;
+                    }
+                } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'ArrowRight') {
+                    this.triggerDash();
+                } else if (e.code === 'Escape' || e.code === 'KeyP') {
+                    if (this.state === 'PLAYING') this.setPaused(true);
+                    else if (this.state === 'PAUSED') this.setPaused(false);
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    this.player.isHolding = false;
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden && this.state === 'PLAYING') {
+                    this.setPaused(true);
+                }
+            });
+
+            // Hangar Tabs
+            UI.els.tabPlanes.addEventListener('click', () => {
+                SoundFX.playClick();
+                UI.activeHangarTab = 'planes';
+                UI.els.tabPlanes.classList.add('active');
+                UI.els.tabTrails.classList.remove('active');
+                UI.renderHangarItems();
+            });
+
+            UI.els.tabTrails.addEventListener('click', () => {
+                SoundFX.playClick();
+                UI.activeHangarTab = 'trails';
+                UI.els.tabTrails.classList.add('active');
+                UI.els.tabPlanes.classList.remove('active');
+                UI.renderHangarItems();
+            });
+
+            // Buttons
+            document.getElementById('btn-play').addEventListener('click', () => {
+                SoundFX.playClick();
+                this.startNewRun();
+            });
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                SoundFX.playClick();
+                this.startNewRun();
+            });
+            document.getElementById('btn-pause').addEventListener('click', () => {
+                SoundFX.playClick();
+                this.setPaused(true);
+            });
+            document.getElementById('btn-resume').addEventListener('click', () => {
+                SoundFX.playClick();
+                this.setPaused(false);
+            });
+            document.getElementById('btn-quit-menu').addEventListener('click', () => {
+                SoundFX.playClick();
+                this.state = 'START';
+                UI.showScreen('START');
+            });
+            document.getElementById('btn-over-menu').addEventListener('click', () => {
+                SoundFX.playClick();
+                this.state = 'START';
+                UI.showScreen('START');
+            });
+            document.getElementById('btn-mute-hud').addEventListener('click', () => SoundFX.toggleMute());
+            document.getElementById('btn-mute-start').addEventListener('click', () => SoundFX.toggleMute());
+        },
+
+        /* ====================================================================
+           SPAWNING OBSTACLES, WIND RINGS, CHARMS & GOLDEN SEALS
+           ==================================================================== */
+        spawnWave() {
+            const difficulty = Math.min(1, this.score / 2400);
+            const patternRoll = Math.random();
+            const spawnX = this.width + 95;
+            const groundH = 44;
+            const playHeight = this.height - groundH;
+
+            if (patternRoll < 0.44) {
+                // Pattern A: Towering Origami Paper-Cut Cliffs (Top & Bottom Gate)
+                const gapSize = Math.max(158, 228 - difficulty * 55);
+                const minMargin = 74;
+                const gapCenter = minMargin + gapSize * 0.5 + Math.random() * (playHeight - gapSize - minMargin * 2);
+
+                const topH = gapCenter - gapSize * 0.5;
+                const botY = gapCenter + gapSize * 0.5;
+                const botH = playHeight - botY;
+                const pillarW = 56;
+
+                if (topH > 26) {
+                    this.obstacles.push({
+                        type: 'pillar_top',
+                        x: spawnX,
+                        y: 0,
+                        w: pillarW,
+                        h: topH,
+                        nearMissed: false
+                    });
+                }
+                if (botH > 26) {
+                    this.obstacles.push({
+                        type: 'pillar_bottom',
+                        x: spawnX,
+                        y: botY,
+                        w: pillarW,
+                        h: botH,
+                        nearMissed: false
+                    });
+                }
+
+                // Arc of Golden Seals through the safe gap
+                for (let i = -1; i <= 1; i++) {
+                    this.collectibles.push({
+                        x: spawnX + pillarW * 0.5 + i * 38,
+                        y: gapCenter + Math.sin(i * 1.1) * 18,
+                        r: 13,
+                        phase: i * 0.8
+                    });
+                }
+            } else if (patternRoll < 0.72) {
+                // Pattern B: Origami Crane Patrol
+                const craneY = 90 + Math.random() * (playHeight - 180);
+                this.obstacles.push({
+                    type: 'crane',
+                    x: spawnX + 30,
+                    y: craneY,
+                    baseY: craneY,
+                    r: 20,
+                    speedMult: 1.2 + difficulty * 0.18,
+                    phase: Math.random() * Math.PI * 2,
+                    nearMissed: false
+                });
+
+                const starY = craneY > playHeight * 0.5 ? craneY - 88 : craneY + 88;
+                for (let i = 0; i < 3; i++) {
+                    this.collectibles.push({
+                        x: spawnX + i * 42,
+                        y: starY,
+                        r: 13,
+                        phase: i * 0.6
+                    });
+                }
+            } else if (patternRoll < 0.88) {
+                // Pattern C: Rotating Origami Pinwheel / Shuriken
+                const pinY = 95 + Math.random() * (playHeight - 190);
+                this.obstacles.push({
+                    type: 'pinwheel',
+                    x: spawnX + 20,
+                    y: pinY,
+                    r: 26,
+                    rot: 0,
+                    nearMissed: false
+                });
+
+                const safeY = pinY > playHeight * 0.5 ? pinY - 95 : pinY + 95;
+                for (let i = 0; i < 4; i++) {
+                    this.collectibles.push({
+                        x: spawnX - 30 + i * 36,
+                        y: safeY + Math.sin(i * 0.9) * 20,
+                        r: 13,
+                        phase: i * 0.5
+                    });
+                }
             } else {
-              showToast('Need ' + (p.cost - save.seals) + ' more Seals');
+                // Pattern D: Drifting Storm Cloud with Lightning Telegraph
+                const cloudY = 85 + Math.random() * (playHeight * 0.55);
+                this.obstacles.push({
+                    type: 'stormcloud',
+                    x: spawnX + 40,
+                    y: cloudY,
+                    w: 96,
+                    h: 48,
+                    phase: Math.random() * Math.PI * 2,
+                    nearMissed: false
+                });
+
+                for (let i = 0; i < 3; i++) {
+                    this.collectibles.push({
+                        x: spawnX + i * 40,
+                        y: cloudY + 95,
+                        r: 13,
+                        phase: i * 0.7
+                    });
+                }
             }
-          });
-          grid.appendChild(el);
-        });
-      }
+        },
 
-      function syncUI() {
-        document.getElementById('hudScore').textContent = Math.floor(state.score);
-        document.getElementById('hudSeals').textContent = save.seals;
-        document.getElementById('hudCombo').textContent = state.combo;
-        document.getElementById('dashBar').style.width = Math.max(0, Math.min(100, state.dash)) + '%';
-        document.getElementById('bestScoreVal').textContent = Math.floor(save.bestScore);
-        document.getElementById('totalSealsVal').textContent = save.seals;
-        document.getElementById('zoneNameVal').textContent = ZONES[getZoneIndex()].name;
-        document.getElementById('btnMute').textContent = save.muted ? 'Muted' : 'Sound';
-        document.getElementById('btnReviveAd').disabled = state.revivedOnce || !window.GameBridge.adReady;
-      }
+        spawnWindRing() {
+            const groundH = 44;
+            const y = 95 + Math.random() * (this.height - groundH - 190);
+            this.windRings.push({
+                x: this.width + 80,
+                y: y,
+                r: 36,
+                phase: 0,
+                passed: false
+            });
+        },
 
-      function startFlight() {
-        state.mode = 'playing';
-        state.score = 0;
-        state.runSeals = 0;
-        state.combo = 1;
-        state.comboTimer = 0;
-        state.dash = 100;
-        state.dashTimer = 0;
-        state.shield = false;
-        state.magnetTimer = 0;
-        state.shake = 0;
-        state.hitstop = 0;
-        state.revivedOnce = false;
-        state.spawnTimer = 0.6;
-        state.plane.x = Math.min(140, width * 0.24);
-        state.plane.y = height * 0.45;
-        state.plane.vy = 0;
-        state.plane.angle = 0;
-        state.trail = [];
-        state.obstacles = [];
-        state.collectibles = [];
-        state.particles = [];
-        state.popups = [];
-        syncOverlays();
-        syncUI();
-        beep(540, 0.1, 'sine', 0.06);
-        emitHostEvent('onGameStart', { plane: save.selectedPlane });
-      }
+        spawnCharm() {
+            const groundH = 44;
+            const y = 90 + Math.random() * (this.height - groundH - 180);
+            const charmType = Math.random() > 0.48 ? 'shield' : 'magnet';
+            this.charms.push({
+                type: charmType,
+                x: this.width + 70,
+                y: y,
+                r: 18,
+                phase: 0
+            });
+        },
 
-      function endFlight(reason) {
-        if (state.mode === 'gameover') return;
-        state.mode = 'gameover';
-        state.holding = false;
-        state.shake = 14
+        /* ====================================================================
+           MAIN UPDATE LOOP
+           ==================================================================== */
+        update(dt) {
+            this.elapsed += dt;
+
+            if (this.flashAlpha > 0) {
+                this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.1);
+            }
+
+            if (this.shakeTime > 0) {
+                this.shakeTime = Math.max(0, this.shakeTime - dt);
+            }
+
+            // Update particles & floating texts
+            for (let i = this.particles.length - 1; i >= 0; i--) {
+                const p = this.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 240 * dt;
+                p.rot += p.vRot * dt;
+                p.life -= dt;
+                if (p.life <= 0) this.particles.splice(i, 1);
+            }
+
+            for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = this.floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+            }
+
+            // Animated background flight preview on Start Screen
+            if (this.state === 'START') {
+                this.player.y = this.height * 0.40 + Math.sin(this.elapsed * 2.4) * 16;
+                this.player.angle = Math.cos(this.elapsed * 2.4) * 0.11;
+                this.player.bank = Math.sin(this.elapsed * 1.8) * 0.25;
+                this.updateWingTrails(110, dt);
+                this.updateBackdrop(dt, 110);
+                return;
+            }
+
+            if (this.state !== 'PLAYING') return;
+
+            // Micro-hitstop freeze frame for tactile impact on Near-Miss / Shield Break
+            if (this.hitstopTimer > 0) {
+                this.hitstopTimer -= dt;
+                return;
+            }
+
+            // Speed scaling with distance
+            const speedScale = 1 + Math.min(0.68, this.score / 2800);
+            const dashMultiplier = this.player.dashTimer > 0 ? 1.78 : 1.0;
+            this.currentSpeed = this.baseSpeed * speedScale * dashMultiplier;
+
+            // Score progression
+            this.score += (this.currentSpeed * dt) * 0.046;
+            if (Math.floor(this.score) - this.lastReportedScore >= 50) {
+                this.lastReportedScore = Math.floor(this.score);
+                GameBridge.emit('onScoreUpdate', {
+                    score: this.lastReportedScore,
+                    stars: this.runStars,
+                    combo: this.combo
+                });
+            }
+
+            // Combo decay timer
+            if (this.combo > 1) {
+                this.comboTimer -= dt;
+                if (this.comboTimer <= 0) {
+                    this.combo = 1;
+                }
+            }
+
+            // Magnet timer
+            if (this.player.magnetTimer > 0) {
+                this.player.magnetTimer = Math.max(0, this.player.magnetTimer - dt);
+            }
+
+            // Recharge Fold Dash boost
+            if (this.player.dashTimer > 0) {
+                this.player.dashTimer = Math.max(0, this.player.dashTimer - dt);
+            } else if (this.player.boostCharge < 1.0) {
+                this.player.boostCharge = Math.min(1.0, this.player.boostCharge + dt * 0.22);
+            }
+
+            // Aerodynamic Paper Plane Physics + Expressive Wing Banking
+            const gravity = 860;
+            const liftAccel = -1500;
+
+            if (this.player.dashTimer > 0) {
+                this.player.vy *= 0.85;
+            } else if (this.player.isHolding) {
+                this.player.vy += liftAccel * dt;
+            } else {
+                this.player.vy += gravity * dt;
+            }
+
+            this.player.vy = Math.max(-445, Math.min(485, this.player.vy));
+            this.player.y += this.player.vy * dt;
+
+            const targetAngle = Math.max(-0.58, Math.min(0.65, this.player.vy / 650));
+            this.player.angle += (targetAngle - this.player.angle) * Math.min(1, dt * 14);
+
+            const targetBank = this.player.isHolding ? -0.35 : 0.25;
+            this.player.bank += (targetBank - this.player.bank) * Math.min(1, dt * 10);
+
+            this.updateWingTrails(this.currentSpeed, dt);
+
+            // Ceiling & Ground Bounds
+            const groundY = this.height - 44;
+            if (this.player.y < 22) {
+                this.player.y = 22;
+                this.player.vy = Math.max(0, this.player.vy);
+            }
+            if (this.player.y + this.player.radius >= groundY) {
+                if (this.player.hasShield) {
+                    this.player.y = groundY - this.player.radius - 18;
+                    this.player.vy = -260;
+                    this.consumeShield(this.player.x, groundY);
+                } else {
+                    this.player.y = groundY - this.player.radius;
+                    this.triggerGameOver();
+                    return;
+                }
+            }
+
+            // Backdrop scrolling
+            this.updateBackdrop(dt, this.currentSpeed);
+
+            // Spawners
+            this.spawnTimer -= dt;
+            if (this.spawnTimer <= 0) {
+                this.spawnWave();
+                const interval = Math.max(1.22, 2.02 - (this.score / 3200) * 0.65);
+                this.spawnTimer = interval;
+            }
+
+            this.ringTimer -= dt;
+            if (this.ringTimer <= 0) {
+                this.spawnWindRing();
+                this.ringTimer = 4.5 + Math.random() * 2.8;
+            }
+
+            this.charmTimer -= dt;
+            if (this.charmTimer <= 0) {
+                this.spawnCharm();
+                this.charmTimer = 9.0 + Math.random() * 5.0;
+            }
+
+            // Update Wind Rings (Updraft Hoops)
+            for (let i = this.windRings.length - 1; i >= 0; i--) {
+                const wr = this.windRings[i];
+                wr.x -= this.currentSpeed * 0.92 * dt;
+                wr.phase += dt * 4;
+
+                if (!wr.passed && Math.hypot(this.player.x - wr.x, this.player.y - wr.y) < wr.r + this.player.radius) {
+                    wr.passed = true;
+                    this.combo = Math.min(12, this.combo + 1);
+                    this.comboTimer = 4.2;
+                    this.player.boostCharge = Math.min(1.0, this.player.boostCharge + 0.45);
+                    this.player.vy = Math.min(this.player.vy, -190); // Gentle updraft lift
+                    const bonus = 30 * this.combo;
+                    this.score += bonus;
+
+                    SoundFX.playWindRing(this.combo);
+                    UI.popCombo();
+                    SaveData.recordMissionProgress('rings', 1);
+                    this.addFloatingText(wr.x, wr.y - 24, `WIND BOOST! +${bonus}`, '#38bdf8');
+
+                    for (let p = 0; p < 14; p++) {
+                        const ang = (p / 14) * Math.PI * 2;
+                        this.particles.push({
+                            x: wr.x + Math.cos(ang) * wr.r,
+                            y: wr.y + Math.sin(ang) * wr.r,
+                            vx: Math.cos(ang) * 140,
+                            vy: Math.sin(ang) * 140,
+                            size: 5,
+                            rot: ang,
+                            vRot: 8,
+                            life: 0.42,
+                            maxLife: 0.42,
+                            color: p % 2 === 0 ? '#38bdf8' : '#fde047'
+                        });
+                    }
+                }
+
+                if (wr.x < -80) this.windRings.splice(i, 1);
+            }
+
+            // Update Origami Power-Up Charms (Shield & Magnet)
+            for (let i = this.charms.length - 1; i >= 0; i--) {
+                const ch = this.charms[i];
+                ch.x -= this.currentSpeed * dt;
+                ch.phase += dt * 4;
+
+                if (Math.hypot(this.player.x - ch.x, this.player.y - ch.y) < this.player.radius + ch.r + 6) {
+                    SoundFX.playPowerup();
+                    if (ch.type === 'shield') {
+                        this.player.hasShield = true;
+                        this.addFloatingText(ch.x, ch.y - 20, 'PAPER SHIELD!', '#38bdf8');
+                    } else {
+                        this.player.magnetTimer = 9.0;
+                        this.addFloatingText(ch.x, ch.y - 20, 'SEAL MAGNET!', '#fbbf24');
+                    }
+                    this.charms.splice(i, 1);
+                    continue;
+                }
+
+                if (ch.x < -60) this.charms.splice(i, 1);
+            }
+
+            // Update Golden Seals
+            for (let i = this.collectibles.length - 1; i >= 0; i--) {
+                const c = this.collectibles[i];
+                c.x -= this.currentSpeed * dt;
+                c.phase += dt * 4.5;
+
+                const dx = this.player.x - c.x;
+                const dy = this.player.y - c.y;
+                const dist = Math.hypot(dx, dy);
+                const magnetRange = this.player.magnetTimer > 0 ? 240 : (this.player.dashTimer > 0 ? 120 : 54);
+
+                if (dist < magnetRange && dist > 1) {
+                    const pullSpeed = this.player.magnetTimer > 0 ? 520 : 350;
+                    c.x += (dx / dist) * pullSpeed * dt;
+                    c.y += (dy / dist) * pullSpeed * dt;
+                }
+
+                if (dist < this.player.radius + c.r + 4) {
+                    this.runStars += 1;
+                    this.score += 15 * this.combo;
+                    this.combo = Math.min(12, this.combo + 1);
+                    this.comboTimer = 3.5;
+                    this.player.boostCharge = Math.min(1.0, this.player.boostCharge + 0.14);
+
+                    SoundFX.playStarPickup(this.combo);
+                    UI.popCombo();
+                    SaveData.recordMissionProgress('seals', 1);
+
+                    for (let p = 0; p < 7; p++) {
+                        this.particles.push({
+                            x: c.x,
+                            y: c.y,
+                            vx: (Math.random() - 0.5) * 180,
+                            vy: (Math.random() - 0.5) * 180,
+                            size: 4 + Math.random() * 4,
+                            rot: Math.random() * 6,
+                            vRot: 8,
+                            life: 0.35,
+                            maxLife: 0.35,
+                            color: '#fbbf24'
+                        });
+                    }
+
+                    this.collectibles.splice(i, 1);
+                    continue;
+                }
+
+                if (c.x < -50) this.collectibles.splice(i, 1);
+            }
+
+            // Update Obstacles, Collision & Near-Miss Detection
+            const isInvulnerable = this.player.dashTimer > 0;
+            const hitR = this.player.radius * 0.76;
+            const nearMissPadding = 26;
+
+            for (let i = this.obstacles.length - 1; i >= 0; i--) {
+                const ob = this.obstacles[i];
+
+                if (ob.type === 'crane') {
+                    ob.x -= this.currentSpeed * ob.speedMult * dt;
+                    ob.phase += dt * 4.2;
+                    ob.y = ob.baseY + Math.sin(ob.phase) * 34;
+
+                    const d = Math.hypot(this.player.x - ob.x, this.player.y - ob.y);
+                    if (d < hitR + ob.r * 0.8) {
+                        if (isInvulnerable) continue;
+                        if (this.player.hasShield) {
+                            this.obstacles.splice(i, 1);
+                            this.consumeShield(ob.x, ob.y);
+                            continue;
+                        }
+                        this.triggerGameOver();
+                        return;
+                    } else if (!ob.nearMissed && ob.x < this.player.x && d < hitR + ob.r + nearMissPadding) {
+                        ob.nearMissed = true;
+                        this.triggerNearMiss(ob.x, ob.y);
+                    }
+
+                    if (ob.x < -80) this.obstacles.splice(i, 1);
+                } else if (ob.type === 'pinwheel') {
+                    ob.x -= this.currentSpeed * dt;
+                    ob.rot += dt * 3.4;
+
+                    const d = Math.hypot(this.player.x - ob.x, this.player.y - ob.y);
+                    if (d < hitR + ob.r * 0.78) {
+                        if (isInvulnerable) continue;
+                        if (this.player.hasShield) {
+                            this.obstacles.splice(i, 1);
+                            this.consumeShield(ob.x, ob.y);
+                            continue;
+                        }
+                        this.triggerGameOver();
+                        return;
+                    } else if (!ob.nearMissed && ob.x < this.player.x && d < hitR + ob.r + nearMissPadding) {
+                        ob.nearMissed = true;
+                        this.triggerNearMiss(ob.x, ob.y);
+                    }
+
+                    if (ob.x < -80) this.obstacles.splice(i, 1);
+                } else if (ob.type === 'stormcloud') {
+                    ob.x -= this.currentSpeed * 0.94 * dt;
+                    ob.phase += dt * 5;
+
+                    const halfW = ob.w * 0.42;
+                    const halfH = ob.h * 0.42;
+                    const closestX = Math.max(ob.x - halfW, Math.min(this.player.x, ob.x + halfW));
+                    const closestY = Math.max(ob.y - halfH, Math.min(this.player.y, ob.y + halfH));
+                    const d = Math.hypot(this.player.x - closestX, this.player.y - closestY);
+
+                    if (d < hitR) {
+                        if (isInvulnerable) continue;
+                        if (this.player.hasShield) {
+                            this.obstacles.splice(i, 1);
+                            this.consumeShield(ob.x, ob.y);
+                            continue;
+                        }
+                        this.triggerGameOver();
+                        return;
+                    } else if (!ob.nearMissed && ob.x < this.player.x && d < hitR + nearMissPadding) {
+                        ob.nearMissed = true;
+                        this.triggerNearMiss(ob.x, ob.y);
+                    }
+
+                    if (ob.x < -100) this.obstacles.splice(i, 1);
+                } else {
+                    // Folded Paper Pillars
+                    ob.x -= this.currentSpeed * dt;
+
+                    const closestX = Math.max(ob.x, Math.min(this.player.x, ob.x + ob.w));
+                    const closestY = Math.max(ob.y, Math.min(this.player.y, ob.y + ob.h));
+                    const d = Math.hypot(this.player.x - closestX, this.player.y - closestY);
+
+                    if (d < hitR) {
+                        if (isInvulnerable) continue;
+                        if (this.player.hasShield) {
+                            this.obstacles.splice(i, 1);
+                            this.consumeShield(closestX, closestY);
+                            continue;
+                        }
+                        this.triggerGameOver();
+                        return;
+                    } else if (!ob.nearMissed && ob.x + ob.w < this.player.x && d < hitR + nearMissPadding * 0.85) {
+                        ob.nearMissed = true;
+                        this.triggerNearMiss(closestX, closestY);
+                    }
+
+                    if (ob.x + ob.w < -80) this.obstacles.splice(i, 1);
+                }
+            }
+
+            const zoneIdx = Math.floor((this.score / 750) % SKY_THEMES.length);
+            UI.updateHUD(
+                this.score,
+                this.runStars,
+                this.combo,
+                this.player.boostCharge,
+                this.player.dashTimer > 0,
+                SKY_THEMES[zoneIdx].name,
+                this.player.hasShield,
+                this.player.magnetTimer
+            );
+        },
+
+        triggerNearMiss(x, y) {
+            this.score += 25 * this.combo;
+            this.player.boostCharge = Math.min(1.0, this.player.boostCharge + 0.25);
+            this.hitstopTimer = 0.032; // Subtle slow-mo micro-hitstop
+            this.shakeTime = 0.14;
+            this.shakeIntensity = 4;
+            SoundFX.playNearMiss();
+            SaveData.recordMissionProgress('nearmiss', 1);
+            this.addFloatingText(this.player.x + 12, this.player.y - 28, `CLOSE SHAVE! +${25 * this.combo}`, '#fb7185');
+
+            for (let i = 0; i < 10; i++) {
+                this.particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 200,
+                    vy: (Math.random() - 0.5) * 200,
+                    size: 4,
+                    rot: Math.random() * 6,
+                    vRot: 10,
+                    life: 0.35,
+                    maxLife: 0.35,
+                    color: '#fda4af'
+                });
+            }
+        },
+
+        updateWingTrails(speed, dt) {
+            const cos = Math.cos(this.player.angle);
+            const sin = Math.sin(this.player.angle);
+            const topTipX = this.player.x - 16 * cos + 7 * sin;
+            const topTipY = this.player.y - 16 * sin - 7 * cos;
+            const botTipX = this.player.x - 14 * cos - 9 * sin;
+            const botTipY = this.player.y - 14 * sin + 9 * cos;
+
+            this.player.trailTop.unshift({ x: topTipX, y: topTipY });
+            this.player.trailBottom.unshift({ x: botTipX, y: botTipY });
+
+            if (this.player.trailTop.length > 22) this.player.trailTop.pop();
+            if (this.player.trailBottom.length > 22) this.player.trailBottom.pop();
+
+            for (let i = 0; i < this.player.trailTop.length; i++) {
+                this.player.trailTop[i].x -= speed * dt;
+                this.player.trailBottom[i].x -= speed * dt;
+            }
+        },
+
+        updateBackdrop(dt, speed) {
+            for (const c of this.clouds) {
+                c.x -= (c.speed + speed * 0.08) * dt;
+                if (c.x < -140) {
+                    c.x = this.width + 120;
+                    c.y = 40 + Math.random() * (this.height * 0.44);
+                }
+            }
+
+            for (const k of this.distantKites) {
+                k.x -= (k.speed + speed * 0.12) * dt;
+                k.phase += dt * 2.5;
+                if (k.x < -80) {
+                    k.x = this.width + 80;
+                    k.y = 70 + Math.random() * (this.height * 0.35);
+                }
+            }
+
+            for (const l of this.lanterns) {
+                l.x -= speed * 0.14 * dt;
+                l.y += l.vy * dt;
+                l.phase += dt * 2;
+                if (l.y < -40 || l.x < -40) {
+                    l.x = Math.random() * (this.width + 150);
+                    l.y = this.height - 40;
+                }
+            }
+
+            // Shooting stars occasionally
+            if (Math.random() < dt * 0.35) {
+                this.shootingStars.push({
+                    x: this.width * (0.3 + Math.random() * 0.7),
+                    y: Math.random() * (this.height * 0.3),
+                    vx: -480 - Math.random() * 200,
+                    vy: 210 + Math.random() * 100,
+                    life: 0.55
+                });
+            }
+            for (let i = this.shootingStars.length - 1; i >= 0; i--) {
+                const s = this.shootingStars[i];
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                s.life -= dt;
+                if (s.life <= 0) this.shootingStars.splice(i, 1);
+            }
+
+            // Parallax Far Mountains
+            for (const m of this.mountainsFar) {
+                m.x -= speed * 0.16 * dt;
+            }
+            if (this.mountainsFar.length && this.mountainsFar[0].x + this.mountainsFar[0].w < -60) {
+                const first = this.mountainsFar.shift();
+                const last = this.mountainsFar[this.mountainsFar.length - 1];
+                first.x = last.x + last.w * 0.72;
+                this.mountainsFar.push(first);
+            }
+
+            // Parallax Near Mountains
+            for (const m of this.mountainsNear) {
+                m.x -= speed * 0.35 * dt;
+            }
+            if (this.mountainsNear.length && this.mountainsNear[0].x + this.mountainsNear[0].w < -60) {
+                const first = this.mountainsNear.shift();
+                const last = this.mountainsNear[this.mountainsNear.length - 1];
+                first.x = last.x + last.w * 0.75;
+                this.mountainsNear.push(first);
+            }
+        },
+
+        /* ====================================================================
+           RENDERING PIPELINE (3D HANDCRAFTED PAPER DIORAMA)
+           ==================================================================== */
+        render() {
+            ctx.save();
+
+            if (this.shakeTime > 0) {
+                const mag = (this.shakeTime / 0.38) * this.shakeIntensity;
+                ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+            }
+
+            // 1. Dynamic 4-Zone Atmospheric Sky Gradient
+            const cycleProgress = (this.score / 750) % SKY_THEMES.length;
+            const idxA = Math.floor(cycleProgress);
+            const idxB = (idxA + 1) % SKY_THEMES.length;
+            const blend = cycleProgress - idxA;
+            const themeA = SKY_THEMES[idxA];
+            const themeB = SKY_THEMES[idxB];
+
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, this.height);
+            skyGrad.addColorStop(0, lerpColor(themeA.top, themeB.top, blend));
+            skyGrad.addColorStop(0.58, lerpColor(themeA.mid, themeB.mid, blend));
+            skyGrad.addColorStop(1, lerpColor(themeA.bottom, themeB.bottom, blend));
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, this.width, this.height);
+
+            // Night sky opacity factor
+            const nightAlpha = (themeA.isNight ? (1 - blend) : 0) + (themeB.isNight ? blend : 0);
+
+            // 2. Twinkling Stars & Shooting Stars during Lantern Night
+            if (nightAlpha > 0.05) {
+                ctx.save();
+                for (const st of this.nightStars) {
+                    const twinkle = 0.4 + 0.6 * Math.sin(this.elapsed * 3 + st.phase);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${nightAlpha * twinkle})`;
+                    ctx.beginPath();
+                    ctx.arc(st.x, st.y, st.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                for (const ss of this.shootingStars) {
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${nightAlpha * (ss.life / 0.55)})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(ss.x, ss.y);
+                    ctx.lineTo(ss.x - ss.vx * 0.09, ss.y - ss.vy * 0.09);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 3. Origami Sun / Crescent Moon Disc
+            const sunX = this.width * 0.76;
+            const sunY = this.height * 0.21;
+            const sunColor = lerpColor(themeA.sun, themeB.sun, blend);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 72, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = sunColor;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4. Distant Origami Kites & Floating Paper Lanterns
+            for (const k of this.distantKites) {
+                this.drawDistantKite(k);
+            }
+            if (nightAlpha > 0.15) {
+                for (const l of this.lanterns) {
+                    this.drawPaperLantern(l, nightAlpha);
+                }
+            }
+
+            // 5. Folded Paper Clouds
+            for (const c of this.clouds) {
+                this.drawOrigamiCloud(c.x, c.y, c.scale);
+            }
+
+            // 6. Layered Origami Mountains + Distant Pagodas
+            const groundH = 44;
+            const baseH = this.height - groundH;
+            const farColor = lerpColor(themeA.mtnFar, themeB.mtnFar, blend);
+            const nearColor = lerpColor(themeA.mtnNear, themeB.mtnNear, blend);
+
+            for (const m of this.mountainsFar) {
+                this.drawOrigamiMountain(m.x, baseH, m.w, m.h, farColor, 0.16, m.hasPagoda);
+            }
+            for (const m of this.mountainsNear) {
+                this.drawOrigamiMountain(m.x, baseH, m.w, m.h, nearColor, 0.24, false);
+            }
+
+            // 7. Updraft Wind Rings
+            for (const wr of this.windRings) {
+                this.drawWindRing(wr);
+            }
+
+            // 8. Collectible Power-up Charms
+            for (const ch of this.charms) {
+                this.drawCharm(ch);
+            }
+
+            // 9. Golden Seals
+            for (const c of this.collectibles) {
+                this.drawGoldenSeal(c);
+            }
+
+            // 10. Origami Obstacles
+            for (const ob of this.obstacles) {
+                if (ob.type === 'crane') {
+                    this.drawOrigamiCrane(ob);
+                } else if (ob.type === 'pinwheel') {
+                    this.drawOrigamiPinwheel(ob);
+                } else if (ob.type === 'stormcloud') {
+                    this.drawStormCloud(ob);
+                } else {
+                    this.drawPaperPillar(ob);
+                }
+            }
+
+            // 11. Folded Paper Ground Strip
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(0, baseH, this.width, groundH);
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(0, baseH, this.width, 6);
+
+            const tileW = 48;
+            const offset = (this.score * 18) % tileW;
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+            for (let gx = -offset; gx < this.width + tileW; gx += tileW) {
+                ctx.beginPath();
+                ctx.moveTo(gx, baseH + 6);
+                ctx.lineTo(gx + tileW * 0.5, baseH + 22);
+                ctx.lineTo(gx + tileW, baseH + 6);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // 12. Dual Wingtip Trails & Player Origami Plane
+            this.drawDualWingTrails();
+            if (this.state !== 'GAMEOVER') {
+                this.drawOrigamiPlane();
+            }
+
+            // 13. Foreground Paper Particles
+            for (const p of this.particles) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.moveTo(-p.size, -p.size * 0.6);
+                ctx.lineTo(p.size, 0);
+                ctx.lineTo(-p.size * 0.4, p.size * 0.7);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 14. Floating Score / Bonus Popups
+            for (const ft of this.floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = '900 15px Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+                ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+
+            // 15. Screen Flash Overlay
+            if (this.flashAlpha > 0) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.flashAlpha})`;
+                ctx.fillRect(0, 0, this.width, this.height);
+            }
+
+            ctx.restore();
+        },
+
+        drawDistantKite(k) {
+            ctx.save();
+            ctx.translate(k.x, k.y + Math.sin(k.phase) * 8);
+            ctx.scale(k.scale, k.scale);
+            ctx.rotate(-0.2 + Math.cos(k.phase) * 0.08);
+
+            // Kite Diamond
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.55)';
+            ctx.beginPath();
+            ctx.moveTo(0, -14);
+            ctx.lineTo(10, 0);
+            ctx.lineTo(0, 16);
+            ctx.lineTo(-10, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Tail ribbon
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(0, 16);
+            ctx.quadraticCurveTo(6, 26, -2, 36);
+            ctx.stroke();
+
+            ctx.restore();
+        },
+
+        drawPaperLantern(l, alpha) {
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.9;
+            ctx.translate(l.x + Math.sin(l.phase) * 8, l.y);
+            ctx.scale(l.scale, l.scale);
+
+            // Warm outer glow
+            const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 24);
+            glow.addColorStop(0, 'rgba(253, 224, 71, 0.7)');
+            glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 24, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Paper lantern body
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.moveTo(-7, -10);
+            ctx.lineTo(7, -10);
+            ctx.lineTo(5, 10);
+            ctx.lineTo(-5, 10);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(-3, -6, 6, 12);
+
+            ctx.restore();
+        },
+
+        drawOrigamiCloud(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+            ctx.beginPath();
+            ctx.moveTo(-46, 16);
+            ctx.lineTo(-18, -14);
+            ctx.lineTo(14, -22);
+            ctx.lineTo(48, 16);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            ctx.beginPath();
+            ctx.moveTo(-50, 12);
+            ctx.lineTo(-18, -18);
+            ctx.lineTo(4, 12);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
+            ctx.beginPath();
+            ctx.moveTo(-18, -18);
+            ctx.lineTo(16, -24);
+            ctx.lineTo(46, 12);
+            ctx.lineTo(4, 12);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        },
+
+        drawOrigamiMountain(x, baseY, w, h, baseColor, shadeAlpha, hasPagoda) {
+            const peakX = x + w * 0.5;
+            const peakY = baseY - h;
+
+            // Optional tiny paper pagoda silhouette on far peaks
+            if (hasPagoda) {
+                ctx.fillStyle = baseColor;
+                ctx.fillRect(peakX - 6, peakY - 14, 12, 14);
+                ctx.beginPath();
+                ctx.moveTo(peakX - 11, peakY - 14);
+                ctx.lineTo(peakX, peakY - 21);
+                ctx.lineTo(peakX + 11, peakY - 14);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.fillStyle = baseColor;
+            ctx.beginPath();
+            ctx.moveTo(x, baseY);
+            ctx.lineTo(peakX, peakY);
+            ctx.lineTo(peakX + w * 0.06, baseY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = baseColor;
+            ctx.beginPath();
+            ctx.moveTo(peakX, peakY);
+            ctx.lineTo(x + w, baseY);
+            ctx.lineTo(peakX + w * 0.06, baseY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(15, 23, 42, ${shadeAlpha})`;
+            ctx.beginPath();
+            ctx.moveTo(peakX, peakY);
+            ctx.lineTo(x + w, baseY);
+            ctx.lineTo(peakX + w * 0.06, baseY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.beginPath();
+            ctx.moveTo(peakX, peakY);
+            ctx.lineTo(peakX - w * 0.12, peakY + h * 0.25);
+            ctx.lineTo(peakX + w * 0.02, peakY + h * 0.21);
+            ctx.closePath();
+            ctx.fill();
+        },
+
+        drawWindRing(wr) {
+            ctx.save();
+            ctx.translate(wr.x, wr.y);
+            const pulse = 1 + Math.sin(wr.phase) * 0.06;
+            ctx.scale(0.58 * pulse, pulse); // Perspective ellipse hoop
+
+            // Outer glowing aura
+            ctx.strokeStyle = wr.passed ? 'rgba(56, 189, 248, 0.2)' : 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(0, 0, wr.r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Crisp cyan-gold ring
+            ctx.strokeStyle = wr.passed ? '#94a3b8' : '#38bdf8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, wr.r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Inner golden dashed swirl
+            if (!wr.passed) {
+                ctx.rotate(wr.phase * 0.7);
+                ctx.setLineDash([10, 10]);
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, wr.r - 6, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        },
+
+        drawCharm(ch) {
+            ctx.save();
+            ctx.translate(ch.x, ch.y + Math.sin(ch.phase) * 5);
+            const isShield = ch.type === 'shield';
+
+            // Soft glowing paper diamond badge
+            ctx.fillStyle = isShield ? 'rgba(56, 189, 248, 0.25)' : 'rgba(251, 191, 36, 0.25)';
+            ctx.beginPath();
+            ctx.arc(0, 0, ch.r + 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = isShield ? '#0284c7' : '#d97706';
+            ctx.beginPath();
+            ctx.moveTo(0, -ch.r);
+            ctx.lineTo(ch.r, 0);
+            ctx.lineTo(0, ch.r);
+            ctx.lineTo(-ch.r, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 13px Outfit, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isShield ? 'S' : 'M', 0, 1);
+
+            ctx.restore();
+        },
+
+        drawPaperPillar(ob) {
+            const midX = ob.x + ob.w * 0.5;
+            const tipH = 22;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+            ctx.fillRect(ob.x + 6, ob.y + 4, ob.w, ob.h);
+
+            if (ob.type === 'pillar_top') {
+                const bodyH = Math.max(0, ob.h - tipH);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(ob.x, ob.y, ob.w * 0.5, bodyH);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(midX, ob.y, ob.w * 0.5, bodyH);
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.beginPath();
+                ctx.moveTo(ob.x, ob.y + bodyH);
+                ctx.lineTo(midX, ob.y + ob.h);
+                ctx.lineTo(midX, ob.y + bodyH);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(midX, ob.y + bodyH);
+                ctx.lineTo(midX, ob.y + ob.h);
+                ctx.lineTo(ob.x + ob.w, ob.y + bodyH);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                const bodyY = ob.y + tipH;
+                const bodyH = Math.max(0, ob.h - tipH);
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(ob.x, bodyY, ob.w * 0.5, bodyH);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(midX, bodyY, ob.w * 0.5, bodyH);
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.beginPath();
+                ctx.moveTo(ob.x, bodyY);
+                ctx.lineTo(midX, ob.y);
+                ctx.lineTo(midX, bodyY);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(midX, bodyY);
+                ctx.lineTo(midX, ob.y);
+                ctx.lineTo(ob.x + ob.w, bodyY);
+                ctx.closePath();
+                ctx.fill();
+            }
+        },
+
+        drawOrigamiCrane(ob) {
+            ctx.save();
+            ctx.translate(ob.x, ob.y);
+            const wingFlap = Math.sin(ob.phase * 2.2) * 12;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+            ctx.beginPath();
+            ctx.moveTo(-24, 4);
+            ctx.lineTo(18, 6);
+            ctx.lineTo(4, 16);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#be123c';
+            ctx.beginPath();
+            ctx.moveTo(-4, -2);
+            ctx.lineTo(10, -20 + wingFlap * 0.6);
+            ctx.lineTo(14, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath();
+            ctx.moveTo(-26, -4);
+            ctx.lineTo(-14, -12);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(22, -14);
+            ctx.lineTo(10, 8);
+            ctx.lineTo(-10, 8);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.beginPath();
+            ctx.moveTo(-8, 0);
+            ctx.lineTo(6, -18 + wingFlap);
+            ctx.lineTo(12, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        },
+
+        drawOrigamiPinwheel(ob) {
+            ctx.save();
+            ctx.translate(ob.x, ob.y);
+            ctx.rotate(ob.rot);
+            const r = ob.r;
+
+            const colors = ['#f43f5e', '#1e293b', '#f59e0b', '#334155'];
+            for (let i = 0; i < 4; i++) {
+                ctx.rotate(Math.PI / 2);
+                ctx.fillStyle = colors[i];
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -r);
+                ctx.lineTo(r * 0.55, -r * 0.55);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        },
+
+        drawStormCloud(ob) {
+            ctx.save();
+            ctx.translate(ob.x, ob.y);
+
+            // Dark folded storm cloud
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(-46, 16);
+            ctx.lineTo(-22, -16);
+            ctx.lineTo(10, -22);
+            ctx.lineTo(46, 16);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.moveTo(10, -22);
+            ctx.lineTo(46, 16);
+            ctx.lineTo(4, 16);
+            ctx.closePath();
+            ctx.fill();
+
+            // Flickering golden lightning bolt telegraph
+            if (Math.sin(ob.phase * 3) > 0.1) {
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.moveTo(-2, 12);
+                ctx.lineTo(6, 12);
+                ctx.lineTo(0, 24);
+                ctx.lineTo(8, 24);
+                ctx.lineTo(-6, 38);
+                ctx.lineTo(-2, 26);
+                ctx.lineTo(-8, 26);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.restore();
+        },
+
+        drawGoldenSeal(c) {
+            ctx.save();
+            ctx.translate(c.x, c.y + Math.sin(c.phase) * 4);
+            const pulse = 1 + Math.sin(c.phase * 1.5) * 0.08;
+            ctx.scale(pulse, pulse);
+
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+            ctx.beginPath();
+            ctx.arc(0, 0, c.r + 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            for (let i = 0; i < 8; i++) {
+                const rad = i % 2 === 0 ? c.r : c.r * 0.52;
+                const ang = (i * Math.PI) / 4;
+                if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(0, 0, c.r * 0.36, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        },
+
+        drawDualWingTrails() {
+            const trail = SaveData.getActiveTrail();
+            const strokeColor = this.player.dashTimer > 0 ? '#fde047' : trail.color;
+            const lineWidth = this.player.dashTimer > 0 ? 4.2 : 2.6;
+
+            [this.player.trailTop, this.player.trailBottom].forEach(pts => {
+                if (pts.length < 2) return;
+                ctx.save();
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                }
+                ctx.stroke();
+                ctx.restore();
+            });
+        },
+
+        drawOrigamiPlane() {
+            const skin = SaveData.getActiveSkin();
+            ctx.save();
+            ctx.translate(this.player.x, this.player.y);
+            ctx.rotate(this.player.angle);
+
+            // Active Paper Shield Bubble
+            if (this.player.hasShield) {
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(2, 0, 28, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Dash aura arc
+            if (this.player.dashTimer > 0) {
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(4, 0, 30, -0.95, 0.95);
+                ctx.stroke();
+            }
+
+            // Expressive wing banking vertical scale
+            const bankOffset = this.player.bank * 6;
+
+            // Soft drop shadow
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.18)';
+            ctx.beginPath();
+            ctx.moveTo(-22, 4);
+            ctx.lineTo(26, 5);
+            ctx.lineTo(-14, 18);
+            ctx.closePath();
+            ctx.fill();
+
+            // 1. Far Wing (Bottom fold)
+            ctx.fillStyle = skin.bottomColor;
+            ctx.beginPath();
+            ctx.moveTo(-22, -2);
+            ctx.lineTo(26, 0);
+            ctx.lineTo(-14, 14 + bankOffset * 0.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // 2. Center Keel Fold
+            ctx.fillStyle = skin.midColor;
+            ctx.beginPath();
+            ctx.moveTo(-14, 14 + bankOffset * 0.5);
+            ctx.lineTo(26, 0);
+            ctx.lineTo(-10, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // 3. Near Wing (Top bright paper face)
+            ctx.fillStyle = skin.topColor;
+            ctx.beginPath();
+            ctx.moveTo(-22, -2 - bankOffset * 0.6);
+            ctx.lineTo(26, 0);
+            ctx.lineTo(-10, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // 4. Crisp Accent Trim Line
+            ctx.strokeStyle = skin.trimColor;
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-12, 1);
+            ctx.lineTo(18, 0);
+            ctx.stroke();
+
+            ctx.restore();
+        },
+
+        loop(now) {
+            const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+            this.lastTime = now;
+
+            this.update(dt);
+            this.render();
+
+            requestAnimationFrame((t) => this.loop(t));
+        }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+        Game.init();
+    });
+})();
+</script>
+</body>
+</html> 
