@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kagazi Glide</title>
+  <style>
+    :root {
+      --bg-top: #7ec8e3;
+      --bg-bottom: #f7e6c4;
+      --panel: rgba(16, 24, 39, 0.72);
+      --panel-border: rgba(255, 255, 255, 0.2);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.78);
+      --accent: #ffbe3b;
+      --accent-2: #38bdf8;
+      --danger: #fb7185;
+      --ok: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      touch-action: none;
+    }
+
+    canvas#game {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(8px);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .pill strong {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon-btn {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .dash-bar-wrap {
+      width: 140px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .dash-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      transition: width 0.08s linear;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(9, 13, 24, 0.52);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .card h1 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .btn {
+      flex: 1 1 46%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #0f172a;
+      background: var(--accent);
+    }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .btn.cyan {
+      background: var(--accent-2);
+      color: #062033;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .section-title {
+      margin: 14px 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .skin-item {
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .skin-item.selected {
+      border-color: var(--accent);
+      background: rgba(255, 190, 59, 0.14);
+    }
+
+    .skin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .skin-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box .val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .stat-box .lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 40;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="hud-top">
+      <div class="pill-group">
+        <div class="pill">Score <strong id="hudScore">0</strong></div>
+        <div class="pill">Seals <strong id="hudSeals">0</strong></div>
+        <div class="pill">x<strong id="hudCombo">1</strong></div>
+      </div>
+      <div class="pill-group">
+        <div class="dash-bar-wrap" title="Fold Dash (Double-Tap)">
+          <div class="dash-bar" id="dashBar"></div>
+        </div>
+        <button class="icon-btn" id="btnMute" type="button">Sound</button>
+        <button class="icon-btn" id="btnPause" type="button">Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start / Hangar Overlay -->
+  <div class="overlay active" id="startOverlay">
+    <div class="card">
+      <h1>Kagazi Glide</h1>
+      <p>Hold to climb, release to glide. Double-tap for <strong>Fold Dash</strong>. Skim obstacles for close-shave combos.</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="val" id="bestScoreVal">0</div>
+          <div class="lbl">Best</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="totalSealsVal">0</div>
+          <div class="lbl">Seals</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="zoneNameVal">Sunrise</div>
+          <div class="lbl">Zone</div>
+        </div>
+      </div>
+
+      <div class="section-title">Paper Planes</div>
+      <div class="skin-grid" id="skinGrid"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnPlay" type="button">Launch Flight</button>
+        <button class="btn cyan" id="btnHangarAd" type="button">+50 Seals (Ad)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div class="overlay" id="pauseOverlay">
+    <div class="card">
+      <h1>Paused</h1>
+      <p>Your flight is safely suspended.</p>
+      <div class="btn-row">
+        <button class="btn" id="btnResume" type="button">Resume</button>
+        <button class="btn secondary" id="btnRestartPause" type="button">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div class="overlay" id="overOverlay">
+    <div class="card">
+      <h1>Flight Ended</h1>
+      <p id="overReason">Touched a storm cloud.</p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="val" id="finalScore">0</div>
+          <div class="lbl">Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="runSeals">0</div>
+          <div class="lbl">Run Seals</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="finalBest">0</div>
+          <div class="lbl">Best</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn cyan" id="btnReviveAd" type="button">Revive (Ad)</button>
+        <button class="btn" id="btnRetry" type="button">Fly Again</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" id="btnHome" type="button">Hangar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'kagazi_glide_save_v1';
+      const PLANES = [
+        { id: 'classic', name: 'Classic White', cost: 0, fill: '#f8fafc', shade: '#cbd5e1', trail: '#ffffff' },
+        { id: 'crimson', name: 'Crimson Crane', cost: 80, fill: '#fb7185', shade: '#be123c', trail: '#fda4af' },
+        { id: 'royal', name: 'Royal Gold', cost: 180, fill: '#fde047', shade: '#ca8a04', trail: '#fef08a' },
+        { id: 'neon', name: 'Midnight Neon', cost: 300, fill: '#38bdf8', shade: '#0284c7', trail: '#7dd3fc' },
+        { id: 'emerald', name: 'Emerald Kite', cost: 450, fill: '#34d399', shade: '#059669', trail: '#6ee7b7' }
+      ];
+
+      const ZONES = [
+        { name: 'Sunrise', top: '#38bdf8', bottom: '#fde68a', mountain: '#475569' },
+        { name: 'Azure', top: '#0284c7', bottom: '#bae6fd', mountain: '#334155' },
+        { name: 'Sunset', top: '#7c3aed', bottom: '#fb923c', mountain: '#312e81' },
+        { name: 'Lantern Night', top: '#090d16', bottom: '#1e1b4b', mountain: '#0f172a' }
+      ];
+
+      const defaultSave = {
+        bestScore: 0,
+        seals: 0,
+        unlocked: ['classic'],
+        selectedPlane: 'classic',
+        muted: false
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaultSave };
+          const parsed = JSON.parse(raw);
+          return {
+            bestScore: Number(parsed.bestScore) || 0,
+            seals: Number(parsed.seals) || 0,
+            unlocked: Array.isArray(parsed.unlocked) && parsed.unlocked.length ? parsed.unlocked : ['classic'],
+            selectedPlane: parsed.selectedPlane || 'classic',
+            muted: Boolean(parsed.muted)
+          };
+        } catch (_) {
+          return { ...defaultSave };
+        }
+      }
+
+      let save = loadSave();
+      function persistSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {}
+      }
+
+      // Simple Web Audio synth
+      let audioCtx = null;
+      function beep(freq = 520, duration = 0.08, type = 'triangle', gainVal = 0.06) {
+        if (save.muted) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.value = gainVal;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      // Toast helper
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
+
+      // Canvas setup
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0, dpr = 1;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Game state
+      const state = {
+        mode: 'menu', // menu | playing | paused | gameover
+        score: 0,
+        runSeals: 0,
+        combo: 1,
+        comboTimer: 0,
+        dash: 100,
+        dashTimer: 0,
+        shield: false,
+        magnetTimer: 0,
+        shake: 0,
+        hitstop: 0,
+        revivedOnce: false,
+        spawnTimer: 0,
+        worldX: 0,
+        holding: false,
+        lastTapTime: 0,
+        plane: { x: 110, y: 240, vy: 0, angle: 0, radius: 16 },
+        trail: [],
+        obstacles: [],
+        collectibles: [],
+        particles: [],
+        popups: []
+      };
+
+      function getCurrentPlane() {
+        return PLANES.find(p => p.id === save.selectedPlane) || PLANES[0];
+      }
+
+      function getZoneIndex() {
+        return Math.floor(state.score / 450) % ZONES.length;
+      }
+
+      // Host / Android Bridge
+      function emitHostEvent(eventName, data = {}) {
+        const payload = JSON.stringify({ event: eventName, ...data });
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.onGameEvent === 'function') {
+            window.AndroidBridge.onGameEvent(payload);
+          }
+        } catch (_) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, '*');
+          }
+        } catch (_) {}
+      }
+
+      window.GameBridge = {
+        adReady: true,
+        pauseGame() {
+          if (state.mode === 'playing') {
+            state.mode = 'paused';
+            syncOverlays();
+          }
+        },
+        resumeGame() {
+          if (state.mode === 'paused') {
+            state.mode = 'playing';
+            syncOverlays();
+          }
+        },
+        grantBonusStars(amount = 50) {
+          const pts = Math.max(0, Number(amount) || 0);
+          save.seals += pts;
+          persistSave();
+          syncUI();
+          showToast('+' + pts + ' Golden Seals added');
+        },
+        requestRewardedAd(placement = 'bonus_seals') {
+          const payload = JSON.stringify({ type: 'requestRewardedAd', placement });
+          try {
+            if (window.AndroidBridge && typeof window.AndroidBridge.requestRewardedAd === 'function') {
+              window.AndroidBridge.requestRewardedAd(placement);
+              return;
+            }
+          } catch (_) {}
+          try {
+            if (window.parent && window.parent !== window) {
+              window.parent.postMessage(payload, '*');
+              return;
+            }
+          } catch (_) {}
+          // Browser fallback for standalone testing
+          if (placement === 'revive') {
+            window.reviveGamePlayer();
+          } else {
+            this.grantBonusStars(50);
+          }
+        },
+        onAdReadyState(ready) {
+          this.adReady = Boolean(ready);
+          document.getElementById('btnHangarAd').disabled = !this.adReady;
+          document.getElementById('btnReviveAd').disabled = !this.adReady || state.revivedOnce;
+        },
+        onRewardEarned(data) {
+          if (data && data.placement === 'revive') {
+            window.reviveGamePlayer();
+          }
+        },
+        onAdFailed(_placement, reason) {
+          showToast('Ad unavailable (' + (reason || 'retry') + ')');
+        }
+      };
+
+      window.reviveGamePlayer = function reviveGamePlayer() {
+        if (state.revivedOnce) return;
+        state.revivedOnce = true;
+        state.mode = 'playing';
+        state.plane.y = height * 0.45;
+        state.plane.vy = -120;
+        state.shield = true;
+        state.obstacles = state.obstacles.filter(o => o.x > state.plane.x + 180);
+        syncOverlays();
+        showToast('Shield Revive Active!');
+        beep(740, 0.16, 'sine', 0.08);
+      };
+
+      // UI references
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const overOverlay = document.getElementById('overOverlay');
+
+      function syncOverlays() {
+        startOverlay.classList.toggle('active', state.mode === 'menu');
+        pauseOverlay.classList.toggle('active', state.mode === 'paused');
+        overOverlay.classList.toggle('active', state.mode === 'gameover');
+      }
+
+      function renderSkins() {
+        const grid = document.getElementById('skinGrid');
+        grid.innerHTML = '';
+        PLANES.forEach(p => {
+          const unlocked = save.unlocked.includes(p.id);
+          const selected = save.selectedPlane === p.id;
+          const el = document.createElement('div');
+          el.className = 'skin-item' + (selected ? ' selected' : '');
+          el.innerHTML = `
+            <div class="skin-top">
+              <span>${p.name}</span>
+              <span class="swatch" style="background:${p.fill}"></span>
+            </div>
+            <div class="skin-sub">${selected ? 'Equipped' : unlocked ? 'Tap to equip' : p.cost + ' Seals'}</div>
+          `;
+          el.addEventListener('click', () => {
+            if (unlocked) {
+              save.selectedPlane = p.id;
+              persistSave();
+              renderSkins();
+              beep(620, 0.06, 'triangle', 0.05);
+            } else if (save.seals >= p.cost) {
+              save.seals -= p.cost;
+              save.unlocked.push(p.id);
+              save.selectedPlane = p.id;
+              persistSave();
+              renderSkins();
+              syncUI();
+              showToast(p.name + ' unlocked!');
+              beep(880, 0.14, 'triangle', 0.07);
+            } else {
+              showToast('Need ' + (p.cost - save.seals) + ' more Seals');
+            }
+          });
+          grid.appendChild(el);
+        });
+      }
+
+      function syncUI() {
+        document.getElementById('hudScore').textContent = Math.floor(state.score);
+        document.getElementById('hudSeals').textContent = save.seals;
+        document.getElementById('hudCombo').textContent = state.combo;
+        document.getElementById('dashBar').style.width = Math.max(0, Math.min(100, state.dash)) + '%';
+        document.getElementById('bestScoreVal').textContent = Math.floor(save.bestScore);
+        document.getElementById('totalSealsVal').textContent = save.seals;
+        document.getElementById('zoneNameVal').textContent = ZONES[getZoneIndex()].name;
+        document.getElementById('btnMute').textContent = save.muted ? 'Muted' : 'Sound';
+        document.getElementById('btnReviveAd').disabled = state.revivedOnce || !window.GameBridge.adReady;
+      }
+
+      function startFlight() {
+        state.mode = 'playing';
+        state.score = 0;
+        state.runSeals = 0;
+        state.combo = 1;
+        state.comboTimer = 0;
+        state.dash = 100;
+        state.dashTimer = 0;
+        state.shield = false;
+        state.magnetTimer = 0;
+        state.shake = 0;
+        state.hitstop = 0;
+        state.revivedOnce = false;
+        state.spawnTimer = 0.6;
+        state.plane.x = Math.min(140, width * 0.24);
+        state.plane.y = height * 0.45;
+        state.plane.vy = 0;
+        state.plane.angle = 0;
+        state.trail = [];
+        state.obstacles = [];
+        state.collectibles = [];
+        state.particles = [];
+        state.popups = [];
+        syncOverlays();
+        syncUI();
+        beep(540, 0.1, 'sine', 0.06);
+        emitHostEvent('onGameStart', { plane: save.selectedPlane });
+      }
+
+      function endFlight(reason) {
+        if (state.mode === 'gameover') return;
+        state.mode = 'gameover';
+        state.holding = false;
+        state.shake = 14
