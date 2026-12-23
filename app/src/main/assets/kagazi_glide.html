@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>Kagazi Glide - Dev's 100-Level Paper Glider</title>
+    <title>DEV'S GAME | Kagazi Glide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -164,6 +164,56 @@
             transition: opacity 0.25s ease, transform 0.25s ease; white-space: nowrap;
         }
         #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* DEV PODDAR COIN premium game skin */
+        :root { --paper-bg: rgba(9, 20, 43, .94); --paper-ink:#f8fafc; --paper-accent:#fbbf24; --paper-gold:#fbbf24; --paper-cyan:#38bdf8; }
+        .brand-coin { display:block; object-fit:contain; border-radius:50%; }
+        .splash-coin { width:clamp(112px, 29vw, 172px); aspect-ratio:1; margin-bottom:18px; filter:drop-shadow(0 0 22px rgba(251,191,36,.72)); animation:coinFloat 3s ease-in-out infinite; }
+        @keyframes coinFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-9px) rotate(2deg)} }
+        #splash-layer { background:radial-gradient(ellipse at 50% 35%,#164e83 0%,#08152d 48%,#030712 100%); overflow:hidden; }
+        #splash-layer:before { content:""; position:absolute; width:78vw; height:78vw; max-width:520px; max-height:520px; border:1px solid rgba(251,191,36,.22); border-radius:50%; box-shadow:0 0 0 22px rgba(251,191,36,.035),0 0 0 52px rgba(56,189,248,.035),0 0 90px rgba(251,191,36,.12); }
+        #splash-layer > * { position:relative; z-index:1; }
+        .splash-kicker { color:#fde68a; opacity:1; transform:none; font-size:.82rem; letter-spacing:5px; }
+        .splash-title { margin-top:4px; font-size:clamp(2.8rem,11vw,5.3rem); letter-spacing:-2px; background:linear-gradient(180deg,#fff8cf 0%,#fbbf24 48%,#b45309 100%); -webkit-background-clip:text; text-shadow:0 5px 24px rgba(245,158,11,.22); opacity:1; transform:none; }
+        .splash-subtitle { margin-top:8px; color:#bae6fd; font-size:.75rem; font-weight:900; letter-spacing:2px; }
+        .splash-tap { margin-top:34px; border:1px solid #fbbf24; background:linear-gradient(135deg,#fbbf24,#d97706); color:#111827; box-shadow:0 5px 0 #92400e,0 0 26px rgba(251,191,36,.3); }
+        .splash-credit { margin-top:24px; color:#94a3b8; font-size:.62rem; font-weight:900; letter-spacing:2px; }
+        .ui-layer { padding: max(env(safe-area-inset-top, 12px),10px) 10px max(env(safe-area-inset-bottom, 12px),10px); }
+        .paper-badge { color:#f8fafc; background:linear-gradient(145deg,rgba(15,32,61,.96),rgba(5,13,29,.96)); border:1px solid rgba(148,163,184,.45); border-radius:13px; box-shadow:0 4px 0 rgba(2,6,23,.65),inset 0 1px rgba(255,255,255,.12); }
+        .coin-wallet { border:1.5px solid #fbbf24; background:linear-gradient(135deg,#422006,#713f12 48%,#1c1917); color:#fffbeb; box-shadow:0 0 16px rgba(245,158,11,.17),0 4px 0 rgba(2,6,23,.65); }
+        .coin-wallet span[style] { color:#fde68a !important; }
+        .coin-val { color:#fef3c7; }
+        .coin-mini { width:25px; height:25px; object-fit:cover; border-radius:50%; border:1px solid #fcd34d; box-shadow:0 0 8px rgba(251,191,36,.45); }
+        .icon-btn { color:#f8fafc; background:linear-gradient(145deg,#1e3a5f,#0b172b); border:1px solid #64748b; box-shadow:0 4px 0 #020617; }
+        .modal-backdrop { background:radial-gradient(ellipse at 50% 20%,rgba(14,48,85,.76),rgba(2,6,23,.91)); backdrop-filter:blur(9px); }
+        .origami-card { max-width:560px; max-height:94vh; padding:19px 16px; color:#f8fafc; background:linear-gradient(155deg,rgba(15,34,64,.98),rgba(4,12,28,.99)); border:1.5px solid rgba(251,191,36,.68); border-radius:24px; box-shadow:0 0 0 4px rgba(251,191,36,.07),0 18px 55px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.12); }
+        .title-sm { color:#fbbf24; letter-spacing:2.2px; }
+        .title-lg { color:#fff7d6; text-shadow:0 3px 14px rgba(251,191,36,.18); }
+        .map-subtitle { margin-top:5px; color:#7dd3fc; font-size:.62rem; font-weight:900; letter-spacing:1.3px; }
+        .level-map-wrap { background:linear-gradient(160deg,rgba(7,19,39,.98),rgba(15,40,67,.98)); border:1px solid rgba(56,189,248,.38); border-radius:17px; max-height:min(48vh,390px); padding:11px; box-shadow:inset 0 0 24px rgba(2,6,23,.5); scroll-behavior:smooth; }
+        .map-tools { display:flex; align-items:center; justify-content:flex-end; gap:7px; margin:-2px 0 9px; }
+        .map-tool-btn { min-width:36px; height:32px; padding:0 10px; border-radius:10px; color:#fff7d6; font:900 .78rem Outfit,sans-serif; background:linear-gradient(145deg,#29476d,#101d33); border:1px solid #d6a83e; box-shadow:0 3px 0 #070d18; }
+        .map-zoom-label { color:#bae6fd; font-size:.68rem; font-weight:900; min-width:42px; text-align:center; }
+        .premium-note { margin:9px 0 0; padding:9px 11px; border-radius:12px; color:#dbeafe; font-size:.72rem; font-weight:700; text-align:center; background:linear-gradient(100deg,rgba(30,64,100,.8),rgba(120,75,15,.35)); border:1px solid rgba(251,191,36,.35); }
+        .lvl-node { transition:transform .14s ease, filter .14s ease; }
+        .lvl-node:active,.map-tool-btn:active,.btn-primary:active { transform:scale(.96); filter:brightness(1.18); }
+        .btn-primary { position:relative; overflow:hidden; }
+        .btn-primary:after { content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.36) 48%,transparent 70%); transform:translateX(-120%); animation:premiumShine 3.4s infinite; }
+        @keyframes premiumShine { 60%,100%{transform:translateX(120%)} }
+        .zone-block { padding:8px; margin-bottom:10px; border:1px solid rgba(148,163,184,.18); border-radius:13px; background:rgba(255,255,255,.035); }
+        .zone-title { color:#fde68a; font-size:.68rem; letter-spacing:1px; }
+        .level-grid { gap:7px; }
+        .lvl-node { min-height:47px; color:#e2e8f0; background:linear-gradient(145deg,#334155,#172033); border:1px solid #64748b; border-radius:11px; box-shadow:0 3px 0 #020617; }
+        .lvl-node.done { color:#d1fae5; background:linear-gradient(145deg,#047857,#064e3b); border-color:#34d399; }
+        .lvl-node.current { color:#1c1917; background:linear-gradient(145deg,#fef08a,#f59e0b 65%,#b45309); border:1.5px solid #fff1a8; box-shadow:0 0 13px rgba(251,191,36,.4),0 4px 0 #78350f; }
+        .lvl-node.locked { color:#94a3b8; background:linear-gradient(145deg,#1e293b,#0f172a); border-color:#475569; opacity:.88; }
+        .btn-primary { color:#241300; background:linear-gradient(180deg,#fde68a 0%,#fbbf24 50%,#d97706 100%); border:1px solid #fff0a8; box-shadow:0 5px 0 #92400e,0 0 22px rgba(245,158,11,.22); text-shadow:0 1px rgba(255,255,255,.35); }
+        .btn-secondary,.tiny-btn { color:#e2e8f0; background:linear-gradient(145deg,#1e3a5f,#0b172b); border:1px solid #64748b; }
+        .tiny-btn { border-radius:10px; }
+        #map-status-text { color:#bae6fd !important; }
+        #toast-msg { color:#fff7d6; border:1px solid #fbbf24; background:rgba(7,18,37,.97); box-shadow:0 8px 25px rgba(0,0,0,.35); }
+        @media (max-width:420px) { .origami-card{padding:15px 11px}.card-head{gap:6px}.paper-badge{padding:6px 8px;font-size:.78rem}.level-grid{gap:5px}.lvl-node{min-height:43px;padding:6px 2px;font-size:.75rem}.coin-mini{width:21px;height:21px} }
+
     </style>
 </head>
 <body>
@@ -172,9 +222,12 @@
 
     <!-- Splash Screen -->
     <div id="splash-layer" class="interactive">
-        <div class="splash-kicker">WELCOME TO DEV'S GAME</div>
-        <div class="splash-title">KAGAZI GLIDE</div>
-        <div class="splash-tap">TAP TO START</div>
+        <img class="brand-coin splash-coin" src="dev_poddar_coin.png" alt="Dev Poddar Coin">
+        <div class="splash-kicker">WELCOME TO</div>
+        <div class="splash-title">DEV'S GAME</div>
+        <div class="splash-subtitle">KAGAZI GLIDE · 100 LEVEL CHALLENGE</div>
+        <div class="splash-tap">✦ TAP TO START ✦</div>
+        <div class="splash-credit">POWERED BY DEV PODDAR COIN</div>
     </div>
 
     <!-- One-Time Intro Caption -->
@@ -199,6 +252,7 @@
 
             <div class="hud-group interactive">
                 <div class="paper-badge coin-wallet">
+                    <img class="coin-mini" src="dev_poddar_coin.png" alt="">
                     <span style="font-size:0.76rem; color:#92400e;">DEV PODDAR COIN</span>
                     <span id="wallet-coins" class="coin-val">0</span>
                     <span id="wallet-delta" class="coin-delta hidden">+0</span>
@@ -217,9 +271,11 @@
             <div class="card-head">
                 <div>
                     <div class="title-sm">WELCOME TO DEV'S GAME</div>
-                    <div class="title-lg">Kagazi Glide</div>
+                    <div class="title-lg">KAGAZI GLIDE</div>
+                    <div class="map-subtitle">100 LEVELS · ONE LEGENDARY JOURNEY</div>
                 </div>
                 <div class="paper-badge coin-wallet">
+                    <img class="coin-mini" src="dev_poddar_coin.png" alt="">
                     <span style="font-size:0.74rem; color:#92400e;">DEV PODDAR COIN</span>
                     <span id="menu-coins" class="coin-val">0</span>
                 </div>
@@ -230,7 +286,14 @@
                 <button id="btn-jump-current" class="tiny-btn" style="flex:0 0 auto;">Jump to Current</button>
             </div>
 
+            <div class="map-tools" aria-label="Map zoom controls">
+                <span class="map-zoom-label" id="map-zoom-label">100%</span>
+                <button id="btn-map-zoom-out" class="map-tool-btn" aria-label="Zoom out">−</button>
+                <button id="btn-map-zoom-reset" class="map-tool-btn">FIT MAP</button>
+                <button id="btn-map-zoom-in" class="map-tool-btn" aria-label="Zoom in">+</button>
+            </div>
             <div id="level-map" class="level-map-wrap"></div>
+            <div class="premium-note">✦ 100 LEVELS · COLLECT DEV PODDAR COINS · UNLOCK NEW CHALLENGES ✦</div>
 
             <button id="btn-play-current" class="btn-primary">PLAY LEVEL 1</button>
 
@@ -258,7 +321,7 @@
             <h2 id="over-heading" class="title-lg" style="margin:4px 0 12px;">Paper Shattered!</h2>
             <div style="display:flex; gap:8px; margin-bottom:14px;">
                 <div class="paper-badge" style="flex:1; justify-content:center;">Distance: <span id="over-dist">0m</span></div>
-                <div class="paper-badge coin-wallet" style="flex:1; justify-content:center;">Earned: <span id="over-coins">+0</span></div>
+                <div class="paper-badge coin-wallet" style="flex:1; justify-content:center;">DEV PODDAR COIN: <span id="over-coins">+0</span></div>
             </div>
             <button id="btn-retry" class="btn-primary">FLY AGAIN</button>
             <button id="btn-over-map" class="btn-secondary">BACK TO MAP (COIN COUNT-UP)</button>
@@ -360,24 +423,31 @@
             if (!SaveData.audio.mapMusic) return;
             this.ensureCtx();
             if (!this.ctx) return;
-            const notes = [261.63, 329.63, 392.0, 523.25, 392.0, 349.23];
+            // Original synthesized premium-style ambient game loop (no external copyrighted track).
+            const chords = [[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
             let step = 0;
-            const playNote = () => {
+            const playBar = () => {
                 if (!SaveData.audio.mapMusic || !this.ctx || Game.state === 'PLAYING') return;
                 const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(notes[step % notes.length], now);
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(0.035, now + 0.08);
-                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.75);
-                osc.connect(gain); gain.connect(this.ctx.destination);
-                osc.start(now); osc.stop(now + 0.8);
+                const chord = chords[Math.floor(step / 4) % chords.length];
+                const note = chord[step % 3];
+                [note, chord[(step + 1) % 3], chord[(step + 2) % 3] * 2].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    const filter = this.ctx.createBiquadFilter();
+                    osc.type = i === 2 ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    filter.type = 'lowpass'; filter.frequency.value = 1500;
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(i === 2 ? 0.012 : 0.022, now + 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+                    osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(now); osc.stop(now + 1.08);
+                });
                 step++;
             };
-            playNote();
-            this.mapTimer = setInterval(playNote, 620);
+            playBar();
+            this.mapTimer = setInterval(playBar, 540);
         },
         stopMapMusic() {
             if (this.mapTimer) { clearInterval(this.mapTimer); this.mapTimer = null; }
@@ -618,6 +688,16 @@
                 const el = document.querySelector(`.lvl-node[data-lv="${SaveData.selectedLevel}"]`);
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
+
+            let mapZoom = 1;
+            const mapEl = document.getElementById('level-map');
+            const applyMapZoom = () => {
+                mapEl.style.zoom = String(mapZoom);
+                document.getElementById('map-zoom-label').textContent = `${Math.round(mapZoom * 100)}%`;
+            };
+            document.getElementById('btn-map-zoom-in').addEventListener('click', () => { mapZoom = Math.min(1.25, +(mapZoom + 0.1).toFixed(2)); applyMapZoom(); });
+            document.getElementById('btn-map-zoom-out').addEventListener('click', () => { mapZoom = Math.max(0.7, +(mapZoom - 0.1).toFixed(2)); applyMapZoom(); });
+            document.getElementById('btn-map-zoom-reset').addEventListener('click', () => { mapZoom = 1; applyMapZoom(); mapEl.scrollTop = 0; UI.showToast('Map fitted to screen'); });
 
             document.getElementById('btn-map-music').addEventListener('click', () => {
                 SaveData.audio.mapMusic = !SaveData.audio.mapMusic; SaveData.save(); UI.syncAudioButtons();
