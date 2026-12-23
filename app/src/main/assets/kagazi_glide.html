@@ -1,939 +1,108 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <title>DEV'S GAME | Kagazi Glide</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --paper-bg: rgba(250, 246, 240, 0.94);
-            --paper-ink: #0f172a;
-            --paper-accent: #e11d48;
-            --paper-gold: #f59e0b;
-            --paper-cyan: #0ea5e9;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-        html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Outfit', sans-serif; background: #0f172a; color: var(--paper-ink); touch-action: none; }
-        #game-wrapper { position: relative; width: 100%; height: 100%; overflow: hidden; }
-        canvas { display: block; width: 100%; height: 100%; }
-        .hidden { display: none !important; }
-        .interactive { pointer-events: auto; }
-
-        /* Splash Layer */
-        #splash-layer {
-            position: absolute; inset: 0; z-index: 40;
-            background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090d16 100%);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: #fff; text-align: center; padding: 24px; cursor: pointer;
-            transition: opacity 0.45s ease, transform 0.45s ease;
-        }
-        #splash-layer.fade-out { opacity: 0; transform: scale(1.06); pointer-events: none; }
-        .splash-kicker {
-            font-size: 0.95rem; font-weight: 800; letter-spacing: 3px; text-transform: uppercase;
-            color: #fbbf24; opacity: 0; transform: translateY(18px);
-            animation: splashRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
-        }
-        .splash-title {
-            font-size: clamp(2.6rem, 9vw, 4.4rem); font-weight: 900; letter-spacing: -1px;
-            margin-top: 8px; background: linear-gradient(135deg, #ffffff 0%, #bae6fd 45%, #fda4af 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            opacity: 0; transform: translateY(24px) scale(0.94);
-            animation: splashRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
-        }
-        .splash-tap {
-            margin-top: 34px; padding: 11px 24px; border-radius: 999px;
-            border: 1.5px solid rgba(255,255,255,0.32); background: rgba(255,255,255,0.08);
-            font-size: 0.88rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
-            animation: pulseTap 1.6s infinite ease-in-out;
-        }
-        @keyframes splashRise { to { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes pulseTap { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 1; } }
-
-        /* Intro Caption Banner */
-        #intro-caption {
-            position: absolute; top: 18%; left: 50%; transform: translateX(-50%) translateY(-10px);
-            z-index: 35; background: rgba(15, 23, 42, 0.92); color: #fde047;
-            border: 2px solid #f59e0b; border-radius: 18px; padding: 12px 20px;
-            font-weight: 900; font-size: 1rem; text-align: center; max-width: 90%;
-            box-shadow: 0 14px 30px rgba(0,0,0,0.4); opacity: 0; pointer-events: none;
-            transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-        #intro-caption.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-        /* Top Wallet / HUD */
-        .ui-layer {
-            position: absolute; inset: 0; pointer-events: none; z-index: 10;
-            display: flex; flex-direction: column; justify-content: space-between;
-            padding: env(safe-area-inset-top, 12px) 12px env(safe-area-inset-bottom, 12px) 12px;
-        }
-        .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; max-width: 1040px; width: 100%; margin: 0 auto; flex-wrap: wrap; }
-        .hud-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-        .paper-badge {
-            background: var(--paper-bg); backdrop-filter: blur(8px);
-            border: 2px solid rgba(255,255,255,0.8); border-radius: 14px;
-            padding: 7px 12px; font-weight: 800; font-size: 0.9rem;
-            box-shadow: 0 5px 0 rgba(15,23,42,0.16); display: flex; align-items: center; gap: 7px;
-        }
-        .coin-wallet {
-            border-color: #fbbf24;
-            background: linear-gradient(135deg, rgba(255,251,235,0.97), rgba(254,243,199,0.95));
-        }
-        .coin-val { font-size: 1.15rem; font-weight: 900; color: #b45309; font-variant-numeric: tabular-nums; }
-        .coin-delta {
-            background: #16a34a; color: #fff; font-size: 0.72rem; font-weight: 900;
-            padding: 2px 7px; border-radius: 999px; animation: popIn 0.25s ease;
-        }
-        @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-        .icon-btn {
-            height: 40px; padding: 0 11px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.8);
-            background: var(--paper-bg); color: var(--paper-ink); font-family: inherit;
-            font-weight: 800; font-size: 0.75rem; cursor: pointer;
-            box-shadow: 0 4px 0 rgba(15,23,42,0.18); display: inline-flex; align-items: center; gap: 5px;
-        }
-        .icon-btn.off { opacity: 0.55; background: #e2e8f0; }
-
-        /* Modals & 100-Level Map */
-        .modal-backdrop {
-            position: absolute; inset: 0; z-index: 20;
-            background: rgba(15, 23, 42, 0.34); backdrop-filter: blur(5px);
-            display: flex; align-items: center; justify-content: center; padding: 12px; overflow-y: auto;
-        }
-        .origami-card {
-            width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
-            background: var(--paper-bg); border-radius: 24px; padding: 18px 16px;
-            border: 2px solid rgba(255,255,255,0.9);
-            box-shadow: 0 10px 0 rgba(203,213,225,0.95), 0 24px 48px rgba(15,23,42,0.38);
-        }
-        .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-        .title-sm { font-size: 0.72rem; font-weight: 900; letter-spacing: 1.8px; color: var(--paper-accent); text-transform: uppercase; }
-        .title-lg { font-size: 1.75rem; font-weight: 900; line-height: 1.05; }
-
-        .level-map-wrap {
-            background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 18px;
-            padding: 10px; max-height: 280px; overflow-y: auto; margin-bottom: 12px;
-        }
-        .zone-block { margin-bottom: 10px; }
-        .zone-title {
-            font-size: 0.72rem; font-weight: 900; letter-spacing: 0.8px; color: #334155;
-            margin-bottom: 6px; display: flex; justify-content: space-between;
-        }
-        .level-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-        .lvl-node {
-            border: 2px solid #cbd5e1; background: #fff; border-radius: 12px;
-            padding: 7px 4px; font-family: inherit; font-weight: 900; font-size: 0.82rem;
-            cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px;
-        }
-        .lvl-node.done { background: #ecfdf5; border-color: #10b981; color: #065f46; }
-        .lvl-node.current {
-            background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff;
-            border-color: #9f1239; box-shadow: 0 4px 12px rgba(225,29,72,0.35);
-        }
-        .lvl-node.locked { background: #e2e8f0; color: #64748b; cursor: not-allowed; opacity: 0.8; }
-
-        .btn-primary {
-            width: 100%; padding: 14px 18px; border-radius: 16px; border: none;
-            background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff;
-            font-family: inherit; font-size: 1.05rem; font-weight: 900; letter-spacing: 0.8px;
-            cursor: pointer; box-shadow: 0 5px 0 #9f1239;
-        }
-        .btn-secondary {
-            width: 100%; margin-top: 8px; padding: 11px 16px; border-radius: 14px;
-            border: 2px solid #cbd5e1; background: #fff; color: var(--paper-ink);
-            font-family: inherit; font-size: 0.88rem; font-weight: 800; cursor: pointer;
-        }
-        .tiny-actions { display: flex; gap: 8px; margin-top: 10px; }
-        .tiny-btn {
-            flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid #cbd5e1;
-            background: #fff; font-family: inherit; font-size: 0.74rem; font-weight: 800; cursor: pointer;
-        }
-
-        .boost-track { width: 88px; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-        .boost-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #0ea5e9, #f59e0b); }
-
-        #toast-msg {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
-            background: rgba(15,23,42,0.95); color: #fff; padding: 10px 18px; border-radius: 999px;
-            font-size: 0.84rem; font-weight: 800; opacity: 0; pointer-events: none; z-index: 60;
-            transition: opacity 0.25s ease, transform 0.25s ease; white-space: nowrap;
-        }
-        #toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-        /* DEV PODDAR COIN premium game skin */
-        :root { --paper-bg: rgba(9, 20, 43, .94); --paper-ink:#f8fafc; --paper-accent:#fbbf24; --paper-gold:#fbbf24; --paper-cyan:#38bdf8; }
-        .brand-coin { display:block; object-fit:contain; border-radius:50%; }
-        .splash-coin { width:clamp(112px, 29vw, 172px); aspect-ratio:1; margin-bottom:18px; filter:drop-shadow(0 0 22px rgba(251,191,36,.72)); animation:coinFloat 3s ease-in-out infinite; }
-        @keyframes coinFloat { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-9px) rotate(2deg)} }
-        #splash-layer { background:radial-gradient(ellipse at 50% 35%,#164e83 0%,#08152d 48%,#030712 100%); overflow:hidden; }
-        #splash-layer:before { content:""; position:absolute; width:78vw; height:78vw; max-width:520px; max-height:520px; border:1px solid rgba(251,191,36,.22); border-radius:50%; box-shadow:0 0 0 22px rgba(251,191,36,.035),0 0 0 52px rgba(56,189,248,.035),0 0 90px rgba(251,191,36,.12); }
-        #splash-layer > * { position:relative; z-index:1; }
-        .splash-kicker { color:#fde68a; opacity:1; transform:none; font-size:.82rem; letter-spacing:5px; }
-        .splash-title { margin-top:4px; font-size:clamp(2.8rem,11vw,5.3rem); letter-spacing:-2px; background:linear-gradient(180deg,#fff8cf 0%,#fbbf24 48%,#b45309 100%); -webkit-background-clip:text; text-shadow:0 5px 24px rgba(245,158,11,.22); opacity:1; transform:none; }
-        .splash-subtitle { margin-top:8px; color:#bae6fd; font-size:.75rem; font-weight:900; letter-spacing:2px; }
-        .splash-tap { margin-top:34px; border:1px solid #fbbf24; background:linear-gradient(135deg,#fbbf24,#d97706); color:#111827; box-shadow:0 5px 0 #92400e,0 0 26px rgba(251,191,36,.3); }
-        .splash-credit { margin-top:24px; color:#94a3b8; font-size:.62rem; font-weight:900; letter-spacing:2px; }
-        .ui-layer { padding: max(env(safe-area-inset-top, 12px),10px) 10px max(env(safe-area-inset-bottom, 12px),10px); }
-        .paper-badge { color:#f8fafc; background:linear-gradient(145deg,rgba(15,32,61,.96),rgba(5,13,29,.96)); border:1px solid rgba(148,163,184,.45); border-radius:13px; box-shadow:0 4px 0 rgba(2,6,23,.65),inset 0 1px rgba(255,255,255,.12); }
-        .coin-wallet { border:1.5px solid #fbbf24; background:linear-gradient(135deg,#422006,#713f12 48%,#1c1917); color:#fffbeb; box-shadow:0 0 16px rgba(245,158,11,.17),0 4px 0 rgba(2,6,23,.65); }
-        .coin-wallet span[style] { color:#fde68a !important; }
-        .coin-val { color:#fef3c7; }
-        .coin-mini { width:25px; height:25px; object-fit:cover; border-radius:50%; border:1px solid #fcd34d; box-shadow:0 0 8px rgba(251,191,36,.45); }
-        .icon-btn { color:#f8fafc; background:linear-gradient(145deg,#1e3a5f,#0b172b); border:1px solid #64748b; box-shadow:0 4px 0 #020617; }
-        .modal-backdrop { background:radial-gradient(ellipse at 50% 20%,rgba(14,48,85,.76),rgba(2,6,23,.91)); backdrop-filter:blur(9px); }
-        .origami-card { max-width:560px; max-height:94vh; padding:19px 16px; color:#f8fafc; background:linear-gradient(155deg,rgba(15,34,64,.98),rgba(4,12,28,.99)); border:1.5px solid rgba(251,191,36,.68); border-radius:24px; box-shadow:0 0 0 4px rgba(251,191,36,.07),0 18px 55px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.12); }
-        .title-sm { color:#fbbf24; letter-spacing:2.2px; }
-        .title-lg { color:#fff7d6; text-shadow:0 3px 14px rgba(251,191,36,.18); }
-        .map-subtitle { margin-top:5px; color:#7dd3fc; font-size:.62rem; font-weight:900; letter-spacing:1.3px; }
-        .level-map-wrap { background:linear-gradient(160deg,rgba(7,19,39,.98),rgba(15,40,67,.98)); border:1px solid rgba(56,189,248,.38); border-radius:17px; max-height:min(48vh,390px); padding:11px; box-shadow:inset 0 0 24px rgba(2,6,23,.5); scroll-behavior:smooth; }
-        .map-tools { display:flex; align-items:center; justify-content:flex-end; gap:7px; margin:-2px 0 9px; }
-        .map-tool-btn { min-width:36px; height:32px; padding:0 10px; border-radius:10px; color:#fff7d6; font:900 .78rem Outfit,sans-serif; background:linear-gradient(145deg,#29476d,#101d33); border:1px solid #d6a83e; box-shadow:0 3px 0 #070d18; }
-        .map-zoom-label { color:#bae6fd; font-size:.68rem; font-weight:900; min-width:42px; text-align:center; }
-        .premium-note { margin:9px 0 0; padding:9px 11px; border-radius:12px; color:#dbeafe; font-size:.72rem; font-weight:700; text-align:center; background:linear-gradient(100deg,rgba(30,64,100,.8),rgba(120,75,15,.35)); border:1px solid rgba(251,191,36,.35); }
-        .lvl-node { transition:transform .14s ease, filter .14s ease; }
-        .lvl-node:active,.map-tool-btn:active,.btn-primary:active { transform:scale(.96); filter:brightness(1.18); }
-        .btn-primary { position:relative; overflow:hidden; }
-        .btn-primary:after { content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.36) 48%,transparent 70%); transform:translateX(-120%); animation:premiumShine 3.4s infinite; }
-        @keyframes premiumShine { 60%,100%{transform:translateX(120%)} }
-        .zone-block { padding:8px; margin-bottom:10px; border:1px solid rgba(148,163,184,.18); border-radius:13px; background:rgba(255,255,255,.035); }
-        .zone-title { color:#fde68a; font-size:.68rem; letter-spacing:1px; }
-        .level-grid { gap:7px; }
-        .lvl-node { min-height:47px; color:#e2e8f0; background:linear-gradient(145deg,#334155,#172033); border:1px solid #64748b; border-radius:11px; box-shadow:0 3px 0 #020617; }
-        .lvl-node.done { color:#d1fae5; background:linear-gradient(145deg,#047857,#064e3b); border-color:#34d399; }
-        .lvl-node.current { color:#1c1917; background:linear-gradient(145deg,#fef08a,#f59e0b 65%,#b45309); border:1.5px solid #fff1a8; box-shadow:0 0 13px rgba(251,191,36,.4),0 4px 0 #78350f; }
-        .lvl-node.locked { color:#94a3b8; background:linear-gradient(145deg,#1e293b,#0f172a); border-color:#475569; opacity:.88; }
-        .btn-primary { color:#241300; background:linear-gradient(180deg,#fde68a 0%,#fbbf24 50%,#d97706 100%); border:1px solid #fff0a8; box-shadow:0 5px 0 #92400e,0 0 22px rgba(245,158,11,.22); text-shadow:0 1px rgba(255,255,255,.35); }
-        .btn-secondary,.tiny-btn { color:#e2e8f0; background:linear-gradient(145deg,#1e3a5f,#0b172b); border:1px solid #64748b; }
-        .tiny-btn { border-radius:10px; }
-        #map-status-text { color:#bae6fd !important; }
-        #toast-msg { color:#fff7d6; border:1px solid #fbbf24; background:rgba(7,18,37,.97); box-shadow:0 8px 25px rgba(0,0,0,.35); }
-        @media (max-width:420px) { .origami-card{padding:15px 11px}.card-head{gap:6px}.paper-badge{padding:6px 8px;font-size:.78rem}.level-grid{gap:5px}.lvl-node{min-height:43px;padding:6px 2px;font-size:.75rem}.coin-mini{width:21px;height:21px} }
-
-    </style>
-</head>
-<body>
-<div id="game-wrapper">
-    <canvas id="gameCanvas"></canvas>
-
-    <!-- Splash Screen -->
-    <div id="splash-layer" class="interactive">
-        <img class="brand-coin splash-coin" src="dev_poddar_coin.png" alt="Dev Poddar Coin">
-        <div class="splash-kicker">WELCOME TO</div>
-        <div class="splash-title">DEV'S GAME</div>
-        <div class="splash-subtitle">KAGAZI GLIDE · 100 LEVEL CHALLENGE</div>
-        <div class="splash-tap">✦ TAP TO START ✦</div>
-        <div class="splash-credit">POWERED BY DEV PODDAR COIN</div>
-    </div>
-
-    <!-- One-Time Intro Caption -->
-    <div id="intro-caption">Kaise hain aap log?! Chalo aaj paper udaate hain! ✈️</div>
-
-    <!-- HUD Layer -->
-    <div id="hud-layer" class="ui-layer hidden">
-        <div class="hud-top">
-            <div class="hud-group">
-                <div class="paper-badge">
-                    <span id="hud-score">0m</span>
-                    <span id="hud-level-tag">Lv.1/100</span>
-                </div>
-                <div class="paper-badge">
-                    <span style="font-size:0.72rem;">DASH</span>
-                    <div class="boost-track"><div id="boost-fill" class="boost-fill"></div></div>
-                </div>
-                <div id="hud-magnet-badge" class="paper-badge hidden" style="border-color:#f59e0b; color:#b45309;">
-                    MAGNET <span id="hud-magnet-sec">9s</span>
-                </div>
-            </div>
-
-            <div class="hud-group interactive">
-                <div class="paper-badge coin-wallet">
-                    <img class="coin-mini" src="dev_poddar_coin.png" alt="">
-                    <span style="font-size:0.76rem; color:#92400e;">DEV PODDAR COIN</span>
-                    <span id="wallet-coins" class="coin-val">0</span>
-                    <span id="wallet-delta" class="coin-delta hidden">+0</span>
-                </div>
-                <button id="btn-map-music" class="icon-btn" title="Toggle Map Music">Map BGM</button>
-                <button id="btn-voice-mute" class="icon-btn" title="Toggle Voice">Voice</button>
-                <button id="btn-sfx-mute" class="icon-btn" title="Toggle SFX">SFX</button>
-                <button id="btn-pause" class="icon-btn" title="Pause">II</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Start / 100-Level Map Screen -->
-    <div id="start-screen" class="modal-backdrop interactive hidden">
-        <div class="origami-card">
-            <div class="card-head">
-                <div>
-                    <div class="title-sm">WELCOME TO DEV'S GAME</div>
-                    <div class="title-lg">KAGAZI GLIDE</div>
-                    <div class="map-subtitle">100 LEVELS · ONE LEGENDARY JOURNEY</div>
-                </div>
-                <div class="paper-badge coin-wallet">
-                    <img class="coin-mini" src="dev_poddar_coin.png" alt="">
-                    <span style="font-size:0.74rem; color:#92400e;">DEV PODDAR COIN</span>
-                    <span id="menu-coins" class="coin-val">0</span>
-                </div>
-            </div>
-
-            <div class="card-head" style="margin-bottom:8px;">
-                <span id="map-status-text" style="font-size:0.82rem; font-weight:800; color:#334155;">Current: Level 1 / 100</span>
-                <button id="btn-jump-current" class="tiny-btn" style="flex:0 0 auto;">Jump to Current</button>
-            </div>
-
-            <div class="map-tools" aria-label="Map zoom controls">
-                <span class="map-zoom-label" id="map-zoom-label">100%</span>
-                <button id="btn-map-zoom-out" class="map-tool-btn" aria-label="Zoom out">−</button>
-                <button id="btn-map-zoom-reset" class="map-tool-btn">FIT MAP</button>
-                <button id="btn-map-zoom-in" class="map-tool-btn" aria-label="Zoom in">+</button>
-            </div>
-            <div id="level-map" class="level-map-wrap"></div>
-            <div class="premium-note">✦ 100 LEVELS · COLLECT DEV PODDAR COINS · UNLOCK NEW CHALLENGES ✦</div>
-
-            <button id="btn-play-current" class="btn-primary">PLAY LEVEL 1</button>
-
-            <div class="tiny-actions">
-                <button id="btn-export-save" class="tiny-btn">Backup Save</button>
-                <button id="btn-reset-save" class="tiny-btn" style="color:#be123c;">Reset Progress</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Pause Screen -->
-    <div id="pause-screen" class="modal-backdrop interactive hidden">
-        <div class="origami-card" style="max-width:340px; text-align:center;">
-            <div class="title-sm">PAUSED</div>
-            <h2 class="title-lg" style="margin:6px 0 14px;">Suspended in Breeze</h2>
-            <button id="btn-resume" class="btn-primary">RESUME</button>
-            <button id="btn-to-map" class="btn-secondary">100-LEVEL MAP</button>
-        </div>
-    </div>
-
-    <!-- Game Over / Summary Screen -->
-    <div id="gameover-screen" class="modal-backdrop interactive hidden">
-        <div class="origami-card" style="text-align:center;">
-            <div id="over-kicker" class="title-sm">FLIGHT ENDED</div>
-            <h2 id="over-heading" class="title-lg" style="margin:4px 0 12px;">Paper Shattered!</h2>
-            <div style="display:flex; gap:8px; margin-bottom:14px;">
-                <div class="paper-badge" style="flex:1; justify-content:center;">Distance: <span id="over-dist">0m</span></div>
-                <div class="paper-badge coin-wallet" style="flex:1; justify-content:center;">DEV PODDAR COIN: <span id="over-coins">+0</span></div>
-            </div>
-            <button id="btn-retry" class="btn-primary">FLY AGAIN</button>
-            <button id="btn-over-map" class="btn-secondary">BACK TO MAP (COIN COUNT-UP)</button>
-        </div>
-    </div>
-
-    <div id="toast-msg"></div>
-</div>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dev's Game — Paper Glider Adventure</title>
+<style>
+:root{--gold:#ffd43b;--gold2:#ff9f0a;--navy:#071a43;--panel:#071b3bdc;--cyan:#37e7ff;--white:#fff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061a42;color:white;font-family:system-ui,Segoe UI,Arial,sans-serif;touch-action:manipulation}
+button{font:900 clamp(11px,1.15vw,17px) system-ui;cursor:pointer;color:white;border:2px solid #ffe16a;border-radius:13px;background:linear-gradient(180deg,#1b4d85,#071b3c);box-shadow:0 4px 0 #04112a,0 0 14px #00caff55;padding:9px 12px}
+button:active{transform:translateY(2px);filter:brightness(1.2)}
+#app{width:100vw;height:100dvh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#41c9ff 0,#1473c6 42%,#061b48 100%)}
+#sky{position:absolute;inset:0;background:linear-gradient(#0879d7aa,#8de4ff44 48%,#062b67aa),radial-gradient(ellipse at 20% 30%,#fff8 0 3%,transparent 14%),radial-gradient(ellipse at 80% 22%,#fff8 0 2%,transparent 15%)}
+.cloud{position:absolute;width:22vw;height:5vw;border-radius:50%;background:#ffffff55;filter:blur(14px);top:24%;left:8%}
+.cloud.c2{top:44%;left:68%;width:25vw}
+.island{position:absolute;bottom:18%;height:26%;width:38%;background:linear-gradient(160deg,#8de55c 0 22%,#378f4b 23% 35%,#64452f 36% 75%,#1c3154 76%);clip-path:polygon(0 15%,18% 0,78% 8%,100% 25%,83% 57%,67% 100%,25% 75%);filter:drop-shadow(0 10px 12px #00112d)}
+.i1{left:-4%}.i2{right:-3%;bottom:22%;transform:scale(.85)}
+#mapPath{position:absolute;left:12%;right:12%;bottom:28%;height:9%;border-top:7px solid #ffca22;border-radius:50%;filter:drop-shadow(0 0 9px #fff16a)}
+#topbar{position:absolute;top:1.5%;left:1.2%;right:1.2%;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:5}
+.profile,.wallet,.topbtns{display:flex;align-items:center;gap:8px}
+.portrait{width:clamp(44px,7vw,86px);height:clamp(44px,7vw,86px);border:4px solid #ffd54c;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffe99a,#b96a08);font-size:clamp(23px,3.5vw,42px);box-shadow:0 0 18px #ffc400}
+.nameplate,.wallet{background:#071b3de8;border:2px solid #ffc72b;border-radius:14px;padding:6px 10px;box-shadow:0 3px 0 #04112a}
+.nameplate b{display:block;font-size:clamp(12px,1.5vw,20px)}.xp{font-size:11px;color:#ffe16a}
+.wallet{font-weight:1000;font-size:clamp(11px,1.2vw,17px);gap:6px}.wallet span{color:#ffe16a}
+.topbtns button{padding:8px 10px}
+#brand{position:absolute;top:16%;left:50%;transform:translateX(-50%);width:55%;text-align:center;z-index:2;text-shadow:0 4px 0 #562400,0 0 18px #ffcb36}
+#brand .crown{font-size:clamp(24px,4vw,54px);color:#ffdc50}#brand h1{margin:0;font-size:clamp(27px,5vw,66px);line-height:.95;letter-spacing:1px;color:#ffd329;-webkit-text-stroke:1px #8a3c00;text-shadow:0 4px 0 #713500,0 0 18px #ffb000}
+#brand p{margin:8px 0 0;font-size:clamp(10px,1.5vw,19px);font-weight:1000;letter-spacing:2px}
+.side{position:absolute;top:26%;display:flex;flex-direction:column;gap:10px;z-index:4}.left{left:1.2%}.right{right:1.2%}
+.side button{min-width:clamp(66px,8vw,110px);min-height:clamp(50px,7vw,80px);font-size:clamp(10px,1.2vw,16px)}
+#levels{position:absolute;left:12%;right:12%;bottom:25%;height:24%;display:flex;align-items:center;justify-content:space-around;z-index:3}
+.level{width:clamp(54px,8vw,105px);height:clamp(54px,8vw,105px);border-radius:50%;border:4px solid #d4e9ff;background:radial-gradient(circle at 35% 25%,#778da9,#26334d 65%,#0a1429);box-shadow:0 0 0 5px #172a49,0 0 16px #64dfff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:1000;text-shadow:0 2px 3px #000;position:relative}
+.level.unlocked{border-color:#ffe46b;background:radial-gradient(circle at 35% 20%,#fff2a3,#d17a00 68%,#713400);box-shadow:0 0 0 5px #6e3b00,0 0 25px #ffdb37}
+.level small{font-size:clamp(9px,1vw,13px)}.level .stars{color:#ffe15b;font-size:clamp(10px,1.5vw,18px)}
+#play{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);width:clamp(190px,28vw,370px);height:clamp(62px,11vh,100px);font-size:clamp(23px,3.2vw,43px);color:#241500;background:linear-gradient(#fff078,#ffbd00 50%,#e87900);border:4px solid #fff2a0;box-shadow:0 0 25px #ffb900,0 6px 0 #864100;z-index:5}
+#play small{display:block;font-size:.42em}
+#footer{position:absolute;bottom:2%;left:1%;font-size:10px;color:#d8efff;z-index:4}
+#game{display:none;position:absolute;inset:0;z-index:10;background:linear-gradient(#48bdf6,#d8f7ff 58%,#3b9d59 59%,#14532d)}
+#gameCanvas{width:100%;height:100%;display:block}
+.hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;font-weight:1000;text-shadow:0 2px 4px #000}
+.hud button{pointer-events:auto}
+#gameControls{position:absolute;bottom:4%;left:4%;right:4%;display:flex;justify-content:space-between;align-items:end}
+#gameControls button{width:90px;height:65px;border-radius:50%;font-size:22px;touch-action:none}
+#modal{display:none;position:absolute;inset:0;z-index:20;background:#020b20bb;align-items:center;justify-content:center;padding:14px}
+.dialog{width:min(560px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#123e70,#06152f);border:3px solid #ffd64b;border-radius:22px;padding:20px;box-shadow:0 0 35px #00cfff88;text-align:center}
+.dialog h2{margin:0 0 12px;color:#ffdb4d;font-size:clamp(22px,3vw,34px)}
+.dialog p{color:#d9edff;line-height:1.5}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:15px}
+.meter{height:12px;background:#091329;border-radius:20px;overflow:hidden;border:1px solid #6c9ac5}.meter i{display:block;height:100%;background:linear-gradient(90deg,#36f1ff,#ffe14b);width:0%}
+#toast{position:absolute;z-index:30;left:50%;top:13%;transform:translateX(-50%);background:#07172eeF;border:2px solid #ffdc50;border-radius:30px;padding:10px 18px;font-weight:900;display:none;white-space:nowrap}
+@media(max-aspect-ratio:1/1){#brand{top:17%;width:68%}#levels{left:7%;right:7%;bottom:24%}.side{top:31%}.wallet{padding:5px} .topbtns button{padding:6px} }
+</style></head>
+<body><div id="app">
+<div id="sky"><div class="cloud"></div><div class="cloud c2"></div><div class="island i1"></div><div class="island i2"></div></div><div id="mapPath"></div>
+<div id="topbar"><div class="profile"><div class="portrait">🧑🏻‍✈️</div><div class="nameplate"><b>DEV PODDAR</b><span class="xp">LEVEL <b id="playerLv">1</b> · <span id="xp">0</span>/100 XP</span></div></div><div class="wallet">🪙 <span id="coins">0</span> <button onclick="openPanel('wallet')">＋</button></div><div class="wallet">💎 <span id="gems">0</span></div><div class="topbtns"><button onclick="openPanel('settings')">⚙</button><button onclick="openPanel('achievements')">🏆</button><button onclick="openPanel('rewards')">🎁</button></div></div>
+<div id="brand"><div class="crown">♛</div><h1>DEV'S GAME</h1><p>✦ FLY · COLLECT · CONQUER ✦</p></div>
+<div class="side left"><button onclick="openPanel('shop')">🏪<br>SHOP</button><button onclick="openPanel('free')">🎁<br>FREE COINS</button><button onclick="openPanel('spin')">🎡<br>SPIN</button></div>
+<div class="side right"><button onclick="openPanel('missions')">📋<br>MISSIONS</button><button onclick="openPanel('map')">🗺️<br>MAP FIT</button></div>
+<div id="levels"></div>
+<button id="play" onclick="startGame()">▶ PLAY<small>LEVEL <span id="currentLevel">1</span></small></button>
+<div id="footer">ORIGINAL PAPER GLIDER ADVENTURE · BY DEV PODDAR</div>
+<div id="game"><canvas id="gameCanvas"></canvas><div class="hud"><div>LEVEL <span id="gLevel">1</span> · SCORE <span id="score">0</span></div><div>🪙 <span id="gCoins">0</span> <button onclick="pauseGame()">Ⅱ</button></div></div><div id="gameControls"><button id="up">▲</button><button id="down">▼</button></div></div>
+<div id="modal"><div class="dialog"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="actions" id="modalActions"></div></div></div><div id="toast"></div></div>
 <script>
-(function () {
-    'use strict';
-
-    const MAX_LEVELS = 100;
-    const STORAGE_KEY = 'kagazi_glide_dev_v1';
-
-    const myFaceToken = new Image();
-    myFaceToken.src = 'my_face_token.png';
-
-    const ZONES = [
-        { start: 1, end: 15, name: 'Sunrise Mist' },
-        { start: 16, end: 35, name: 'Canyon Breeze' },
-        { start: 36, end: 60, name: 'Dusk Ridge' },
-        { start: 61, end: 85, name: 'Storm Cloud' },
-        { start: 86, end: 100, name: 'Aurora Spire' }
-    ];
-
-    function getZoneName(lv) {
-        for (const z of ZONES) {
-            if (lv >= z.start && lv <= z.end) return z.name;
-        }
-        return 'Endless+';
-    }
-
-    function getLevelConfig(lv) {
-        // Level 1 intentionally smooth & forgiving
-        const t = Math.max(0, lv - 1);
-        return {
-            lv,
-            speedMult: 0.88 + Math.min(0.95, t * 0.011),
-            gapScale: Math.max(0.72, 1.18 - t * 0.0045),
-            targetDist: 160 + t * 22,
-            windStrength: lv <= 3 ? 0 : Math.min(0.9, (lv - 3) * 0.012),
-            clearReward: 10 + Math.floor(lv * 1.5)
-        };
-    }
-
-    const SaveData = {
-        coins: 0,
-        pendingCoins: 0,
-        unlockedLevel: 1,
-        selectedLevel: 1,
-        bestScore: 0,
-        introPlayed: false,
-        audio: { mapMusic: true, voice: true, sfx: true },
-        load() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const d = JSON.parse(raw);
-                    this.coins = Number(d.coins) || 0;
-                    this.pendingCoins = Number(d.pendingCoins) || 0;
-                    this.unlockedLevel = Math.max(1, Math.min(MAX_LEVELS + 1, Number(d.unlockedLevel) || 1));
-                    this.selectedLevel = Math.max(1, Math.min(this.unlockedLevel, Number(d.selectedLevel) || 1));
-                    this.bestScore = Number(d.bestScore) || 0;
-                    this.introPlayed = Boolean(d.introPlayed);
-                    if (d.audio) this.audio = { ...this.audio, ...d.audio };
-                }
-            } catch (e) {}
-        },
-        save() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    coins: this.coins,
-                    pendingCoins: this.pendingCoins,
-                    unlockedLevel: this.unlockedLevel,
-                    selectedLevel: this.selectedLevel,
-                    bestScore: this.bestScore,
-                    introPlayed: this.introPlayed,
-                    audio: this.audio
-                }));
-            } catch (e) {}
-        }
-    };
-
-    // Separate Audio Channels: Map BGM, Intro Voice, Gameplay SFX
-    const AudioSystem = {
-        ctx: null,
-        mapTimer: null,
-        ensureCtx() {
-            if (!this.ctx) {
-                const AC = window.AudioContext || window.webkitAudioContext;
-                if (AC) this.ctx = new AC();
-            }
-            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-        },
-        startMapMusic() {
-            this.stopMapMusic();
-            if (!SaveData.audio.mapMusic) return;
-            this.ensureCtx();
-            if (!this.ctx) return;
-            // Original synthesized premium-style ambient game loop (no external copyrighted track).
-            const chords = [[261.63,329.63,392.00],[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,246.94,293.66]];
-            let step = 0;
-            const playBar = () => {
-                if (!SaveData.audio.mapMusic || !this.ctx || Game.state === 'PLAYING') return;
-                const now = this.ctx.currentTime;
-                const chord = chords[Math.floor(step / 4) % chords.length];
-                const note = chord[step % 3];
-                [note, chord[(step + 1) % 3], chord[(step + 2) % 3] * 2].forEach((freq, i) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    const filter = this.ctx.createBiquadFilter();
-                    osc.type = i === 2 ? 'triangle' : 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
-                    filter.type = 'lowpass'; filter.frequency.value = 1500;
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.linearRampToValueAtTime(i === 2 ? 0.012 : 0.022, now + 0.12);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
-                    osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-                    osc.start(now); osc.stop(now + 1.08);
-                });
-                step++;
-            };
-            playBar();
-            this.mapTimer = setInterval(playBar, 540);
-        },
-        stopMapMusic() {
-            if (this.mapTimer) { clearInterval(this.mapTimer); this.mapTimer = null; }
-        },
-        playIntroOnce() {
-            if (SaveData.introPlayed) return;
-            SaveData.introPlayed = true;
-            SaveData.save();
-
-            // Show funny caption
-            const cap = document.getElementById('intro-caption');
-            cap.classList.add('show');
-            setTimeout(() => cap.classList.remove('show'), 3200);
-
-            // Sting SFX
-            if (SaveData.audio.sfx) {
-                this.ensureCtx();
-                if (this.ctx) {
-                    const now = this.ctx.currentTime;
-                    [330, 440, 660].forEach((f, i) => {
-                        const o = this.ctx.createOscillator();
-                        const g = this.ctx.createGain();
-                        o.type = 'triangle';
-                        o.frequency.setValueAtTime(f, now + i * 0.08);
-                        g.gain.setValueAtTime(0.11, now + i * 0.08);
-                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
-                        o.connect(g); g.connect(this.ctx.destination);
-                        o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.26);
-                    });
-                }
-            }
-
-            // Voice channel: optional local file hook + speechSynthesis fallback
-            if (!SaveData.audio.voice) return;
-            const fileAudio = new Audio('intro_voice.mp3');
-            fileAudio.play().catch(() => {
-                if ('speechSynthesis' in window) {
-                    const utter = new SpeechSynthesisUtterance('Kaise hain aap log? Chalo aaj paper udaate hain!');
-                    utter.pitch = 1.25;
-                    utter.rate = 1.05;
-                    window.speechSynthesis.cancel();
-                    window.speechSynthesis.speak(utter);
-                }
-            });
-        },
-        playSfx(type) {
-            if (!SaveData.audio.sfx) return;
-            this.ensureCtx();
-            if (!this.ctx) return;
-            const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
-            if (type === 'coin') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(740, now);
-                osc.frequency.exponentialRampToValueAtTime(1180, now + 0.12);
-                gain.gain.setValueAtTime(0.13, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            } else if (type === 'magnet') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(420, now);
-                osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
-                gain.gain.setValueAtTime(0.15, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-            } else if (type === 'levelup') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(523, now);
-                osc.frequency.setValueAtTime(784, now + 0.1);
-                gain.gain.setValueAtTime(0.16, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-            } else {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(240, now);
-                osc.frequency.exponentialRampToValueAtTime(55, now + 0.32);
-                gain.gain.setValueAtTime(0.22, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-            }
-            osc.connect(gain); gain.connect(this.ctx.destination);
-            osc.start(now); osc.stop(now + 0.36);
-        }
-    };
-
-    const UI = {
-        toastTimer: null,
-        showToast(msg) {
-            const el = document.getElementById('toast-msg');
-            el.textContent = msg;
-            el.classList.add('show');
-            clearTimeout(this.toastTimer);
-            this.toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-        },
-        syncAudioButtons() {
-            document.getElementById('btn-map-music').classList.toggle('off', !SaveData.audio.mapMusic);
-            document.getElementById('btn-voice-mute').classList.toggle('off', !SaveData.audio.voice);
-            document.getElementById('btn-sfx-mute').classList.toggle('off', !SaveData.audio.sfx);
-        },
-        renderWallet(displayCoins) {
-            const val = Math.floor(displayCoins).toLocaleString();
-            document.getElementById('wallet-coins').textContent = val;
-            document.getElementById('menu-coins').textContent = val;
-        },
-        animatePendingCoinsOnMap() {
-            this.renderWallet(SaveData.coins);
-            if (SaveData.pendingCoins <= 0) return;
-            const add = SaveData.pendingCoins;
-            SaveData.pendingCoins = 0;
-            const startCoins = SaveData.coins;
-            SaveData.coins += add;
-            SaveData.save();
-
-            const deltaEl = document.getElementById('wallet-delta');
-            deltaEl.textContent = `+${add}`;
-            deltaEl.classList.remove('hidden');
-
-            const t0 = performance.now();
-            const dur = 900;
-            const tick = (now) => {
-                const p = Math.min(1, (now - t0) / dur);
-                this.renderWallet(startCoins + add * p);
-                if (p < 1) requestAnimationFrame(tick);
-                else setTimeout(() => deltaEl.classList.add('hidden'), 1400);
-            };
-            requestAnimationFrame(tick);
-        },
-        renderLevelMap() {
-            const wrap = document.getElementById('level-map');
-            wrap.innerHTML = '';
-            ZONES.forEach(z => {
-                const block = document.createElement('div');
-                block.className = 'zone-block';
-                block.innerHTML = `<div class="zone-title"><span>${z.name}</span><span>Lv.${z.start}–${z.end}</span></div>`;
-                const grid = document.createElement('div');
-                grid.className = 'level-grid';
-                for (let lv = z.start; lv <= z.end; lv++) {
-                    const btn = document.createElement('button');
-                    const isDone = lv < SaveData.unlockedLevel;
-                    const isCurrent = lv === SaveData.selectedLevel && lv <= SaveData.unlockedLevel;
-                    const isLocked = lv > SaveData.unlockedLevel;
-                    btn.className = `lvl-node ${isCurrent ? 'current' : (isDone ? 'done' : 'locked')}`;
-                    btn.dataset.lv = lv;
-                    btn.innerHTML = isLocked ? `<span>${lv}</span><span style="font-size:0.62rem;">LOCK</span>` : `<span>${lv}</span><span style="font-size:0.62rem;">${isDone ? 'DONE' : 'PLAY'}</span>`;
-                    btn.addEventListener('click', () => {
-                        if (isLocked) { this.showToast(`Complete Level ${SaveData.unlockedLevel - 1} first!`); return; }
-                        SaveData.selectedLevel = lv;
-                        SaveData.save();
-                        this.renderLevelMap();
-                        this.updatePlayButton();
-                    });
-                    grid.appendChild(btn);
-                }
-                block.appendChild(grid);
-                wrap.appendChild(block);
-            });
-            this.updatePlayButton();
-        },
-        updatePlayButton() {
-            const lv = Math.min(MAX_LEVELS, SaveData.selectedLevel);
-            document.getElementById('btn-play-current').textContent = `PLAY LEVEL ${lv}`;
-            document.getElementById('map-status-text').textContent = `Unlocked: Lv.${Math.min(MAX_LEVELS, SaveData.unlockedLevel)}/100 • Selected: Lv.${lv}`;
-        },
-        showScreen(name) {
-            ['hud-layer', 'start-screen', 'pause-screen', 'gameover-screen'].forEach(id => document.getElementById(id).classList.add('hidden'));
-            if (name === 'PLAYING') {
-                document.getElementById('hud-layer').classList.remove('hidden');
-                AudioSystem.stopMapMusic();
-            } else if (name === 'MAP') {
-                this.renderLevelMap();
-                document.getElementById('start-screen').classList.remove('hidden');
-                this.animatePendingCoinsOnMap();
-                AudioSystem.startMapMusic();
-            } else if (name === 'PAUSED') {
-                document.getElementById('hud-layer').classList.remove('hidden');
-                document.getElementById('pause-screen').classList.remove('hidden');
-            } else if (name === 'GAMEOVER') {
-                document.getElementById('gameover-screen').classList.remove('hidden');
-                AudioSystem.startMapMusic();
-            }
-        }
-    };
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const Game = {
-        state: 'SPLASH',
-        width: 0, height: 0, dpr: 1, lastTime: 0, elapsed: 0,
-        level: 1, dist: 0, levelDist: 0, runCoins: 0,
-        spawnTimer: 0, magnetTimer: 0, boost: 1, dashTimer: 0,
-        shakeTime: 0,
-        player: { x: 120, y: 260, vy: 0, angle: 0, holding: false },
-        obstacles: [], coins: [], magnets: [], shards: [],
-        init() {
-            SaveData.load();
-            UI.syncAudioButtons();
-            this.resize();
-            window.addEventListener('resize', () => this.resize());
-            this.bindEvents();
-            this.lastTime = performance.now();
-            requestAnimationFrame(t => this.loop(t));
-        },
-        resize() {
-            this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-            this.width = window.innerWidth; this.height = window.innerHeight;
-            canvas.width = Math.floor(this.width * this.dpr); canvas.height = Math.floor(this.height * this.dpr);
-            ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-            this.player.x = Math.min(160, Math.max(80, this.width * 0.22));
-        },
-        bindEvents() {
-            document.getElementById('splash-layer').addEventListener('click', () => {
-                const sp = document.getElementById('splash-layer');
-                sp.classList.add('fade-out');
-                setTimeout(() => sp.classList.add('hidden'), 450);
-                AudioSystem.playIntroOnce();
-                this.state = 'MAP';
-                UI.showScreen('MAP');
-            });
-
-            const onDown = (e) => {
-                if (this.state !== 'PLAYING' || e.target.closest('button')) return;
-                this.player.holding = true;
-            };
-            const onUp = () => { this.player.holding = false; };
-            canvas.addEventListener('pointerdown', onDown);
-            window.addEventListener('pointerup', onUp);
-            window.addEventListener('keydown', e => {
-                if (e.code === 'Space' || e.code === 'ArrowUp') this.player.holding = true;
-                if (e.code === 'ShiftLeft' && this.state === 'PLAYING' && this.boost >= 1) { this.boost = 0; this.dashTimer = 0.65; }
-            });
-            window.addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'ArrowUp') this.player.holding = false; });
-
-            document.getElementById('btn-play-current').addEventListener('click', () => this.startLevel(SaveData.selectedLevel));
-            document.getElementById('btn-retry').addEventListener('click', () => this.startLevel(this.level));
-            document.getElementById('btn-pause').addEventListener('click', () => { if (this.state === 'PLAYING') { this.state = 'PAUSED'; UI.showScreen('PAUSED'); } });
-            document.getElementById('btn-resume').addEventListener('click', () => { this.state = 'PLAYING'; this.lastTime = performance.now(); UI.showScreen('PLAYING'); });
-            document.getElementById('btn-to-map').addEventListener('click', () => { this.state = 'MAP'; UI.showScreen('MAP'); });
-            document.getElementById('btn-over-map').addEventListener('click', () => { this.state = 'MAP'; UI.showScreen('MAP'); });
-            document.getElementById('btn-jump-current').addEventListener('click', () => {
-                const el = document.querySelector(`.lvl-node[data-lv="${SaveData.selectedLevel}"]`);
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            });
-
-            let mapZoom = 1;
-            const mapEl = document.getElementById('level-map');
-            const applyMapZoom = () => {
-                mapEl.style.zoom = String(mapZoom);
-                document.getElementById('map-zoom-label').textContent = `${Math.round(mapZoom * 100)}%`;
-            };
-            document.getElementById('btn-map-zoom-in').addEventListener('click', () => { mapZoom = Math.min(1.25, +(mapZoom + 0.1).toFixed(2)); applyMapZoom(); });
-            document.getElementById('btn-map-zoom-out').addEventListener('click', () => { mapZoom = Math.max(0.7, +(mapZoom - 0.1).toFixed(2)); applyMapZoom(); });
-            document.getElementById('btn-map-zoom-reset').addEventListener('click', () => { mapZoom = 1; applyMapZoom(); mapEl.scrollTop = 0; UI.showToast('Map fitted to screen'); });
-
-            document.getElementById('btn-map-music').addEventListener('click', () => {
-                SaveData.audio.mapMusic = !SaveData.audio.mapMusic; SaveData.save(); UI.syncAudioButtons();
-                if (SaveData.audio.mapMusic && this.state !== 'PLAYING') AudioSystem.startMapMusic(); else AudioSystem.stopMapMusic();
-            });
-            document.getElementById('btn-voice-mute').addEventListener('click', () => {
-                SaveData.audio.voice = !SaveData.audio.voice; SaveData.save(); UI.syncAudioButtons();
-            });
-            document.getElementById('btn-sfx-mute').addEventListener('click', () => {
-                SaveData.audio.sfx = !SaveData.audio.sfx; SaveData.save(); UI.syncAudioButtons();
-            });
-            document.getElementById('btn-export-save').addEventListener('click', () => {
-                UI.showToast(`Lv.${SaveData.unlockedLevel} | Coins: ${SaveData.coins}`);
-            });
-            document.getElementById('btn-reset-save').addEventListener('click', () => {
-                localStorage.removeItem(STORAGE_KEY);
-                SaveData.coins = 0; SaveData.pendingCoins = 0; SaveData.unlockedLevel = 1; SaveData.selectedLevel = 1; SaveData.introPlayed = false;
-                UI.renderLevelMap(); UI.renderWallet(0); UI.showToast('Progress reset!');
-            });
-        },
-        startLevel(lv) {
-            this.level = lv;
-            this.state = 'PLAYING';
-            this.dist = 0; this.levelDist = 0; this.runCoins = 0;
-            this.spawnTimer = 0.7; this.magnetTimer = 0; this.boost = 1; this.dashTimer = 0;
-            this.obstacles = []; this.coins = []; this.magnets = []; this.shards = [];
-            this.player.y = this.height * 0.45; this.player.vy = -80; this.player.angle = 0;
-            UI.showScreen('PLAYING');
-            UI.showToast(`Level ${lv} • ${getZoneName(lv)}`);
-        },
-        spawnWave() {
-            const cfg = getLevelConfig(this.level);
-            const groundY = this.height - 46;
-            const gap = Math.max(155, 235 * cfg.gapScale);
-            const center = 95 + Math.random() * Math.max(40, groundY - gap - 190);
-            const x = this.width + 70;
-            this.obstacles.push({ type: 'top', x, y: 0, w: 54, h: center - gap * 0.5 });
-            this.obstacles.push({ type: 'bot', x, y: center + gap * 0.5, w: 54, h: groundY - (center + gap * 0.5) });
-            if (this.level >= 2 && Math.random() < 0.45) {
-                this.obstacles.push({ type: 'pinwheel', x: x + 190, y: center, r: 24, rot: 0 });
-            }
-            for (let i = -1; i <= 1; i++) {
-                this.coins.push({ x: x + 27 + i * 38, y: center, r: 15, phase: i });
-            }
-            if (Math.random() < 0.28) {
-                this.magnets.push({ x: x + 130, y: 90 + Math.random() * (groundY - 180), r: 22, phase: 0 });
-            }
-        },
-        shatterPlane() {
-            const colors = ['#ffffff', '#e2e8f0', '#38bdf8', '#fb7185', '#fde047'];
-            for (let i = 0; i < 38; i++) {
-                const ang = Math.random() * Math.PI * 2;
-                const spd = 90 + Math.random() * 340;
-                this.shards.push({
-                    x: this.player.x, y: this.player.y,
-                    vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 90,
-                    w: 7 + Math.random() * 12, h: 4 + Math.random() * 8,
-                    rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 14,
-                    color: colors[i % colors.length], life: 1.0 + Math.random() * 0.5
-                });
-            }
-        },
-        finishRun(cleared) {
-            this.state = 'GAMEOVER';
-            AudioSystem.playSfx(cleared ? 'levelup' : 'crash');
-            if (!cleared) this.shatterPlane();
-            const cfg = getLevelConfig(this.level);
-            const totalEarned = this.runCoins + (cleared ? cfg.clearReward : 0);
-            SaveData.pendingCoins += totalEarned;
-            if (cleared && this.level >= SaveData.unlockedLevel && this.level < MAX_LEVELS) {
-                SaveData.unlockedLevel = this.level + 1;
-                SaveData.selectedLevel = this.level + 1;
-            }
-            SaveData.save();
-            document.getElementById('over-kicker').textContent = cleared ? `LEVEL ${this.level} CLEARED!` : 'SHATTERED';
-            document.getElementById('over-heading').textContent = cleared ? 'Next Level Unlocked!' : 'Paper Crumpled!';
-            document.getElementById('over-dist').textContent = `${Math.floor(this.dist)}m`;
-            document.getElementById('over-coins').textContent = `+${totalEarned}`;
-            setTimeout(() => { if (this.state === 'GAMEOVER') UI.showScreen('GAMEOVER'); }, cleared ? 260 : 650);
-        },
-        update(dt) {
-            this.elapsed += dt;
-            for (let i = this.shards.length - 1; i >= 0; i--) {
-                const s = this.shards[i];
-                s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 520 * dt; s.rot += s.vr * dt; s.life -= dt;
-                if (s.life <= 0) this.shards.splice(i, 1);
-            }
-            if (this.state !== 'PLAYING') return;
-
-            const cfg = getLevelConfig(this.level);
-            const spd = 290 * cfg.speedMult * (this.dashTimer > 0 ? 1.7 : 1);
-            if (this.dashTimer > 0) this.dashTimer = Math.max(0, this.dashTimer - dt);
-            else this.boost = Math.min(1, this.boost + dt * 0.2);
-            if (this.magnetTimer > 0) this.magnetTimer = Math.max(0, this.magnetTimer - dt);
-
-            const wind = cfg.windStrength > 0 ? Math.sin(this.elapsed * 2) * 80 * cfg.windStrength : 0;
-            this.player.vy += (this.player.holding ? -1420 : 820) * dt + wind * dt;
-            this.player.vy = Math.max(-420, Math.min(440, this.player.vy));
-            this.player.y += this.player.vy * dt;
-            this.player.angle += (this.player.vy / 720 - this.player.angle) * Math.min(1, dt * 12);
-
-            const d = spd * dt * 0.05;
-            this.dist += d; this.levelDist += d;
-            if (this.levelDist >= cfg.targetDist) { this.finishRun(true); return; }
-
-            const groundY = this.height - 46;
-            if (this.player.y < 20) { this.player.y = 20; this.player.vy = 0; }
-            if (this.player.y + 14 >= groundY) { this.finishRun(false); return; }
-
-            this.spawnTimer -= dt;
-            if (this.spawnTimer <= 0) { this.spawnWave(); this.spawnTimer = Math.max(1.15, 2.05 - this.level * 0.007); }
-
-            for (let i = this.magnets.length - 1; i >= 0; i--) {
-                const m = this.magnets[i]; m.x -= spd * dt; m.phase += dt * 5;
-                if (Math.hypot(this.player.x - m.x, this.player.y - m.y) < 38) {
-                    this.magnetTimer = 9; AudioSystem.playSfx('magnet'); UI.showToast('U-Magnet Active!');
-                    this.magnets.splice(i, 1); continue;
-                }
-                if (m.x < -60) this.magnets.splice(i, 1);
-            }
-
-            for (let i = this.coins.length - 1; i >= 0; i--) {
-                const c = this.coins[i]; c.x -= spd * dt; c.phase += dt * 5;
-                const dx = this.player.x - c.x, dy = this.player.y - c.y, dist = Math.hypot(dx, dy);
-                const pullRadius = this.magnetTimer > 0 ? 270 : 48;
-                if (dist < pullRadius && dist > 1) { c.x += (dx / dist) * 520 * dt; c.y += (dy / dist) * 520 * dt; }
-                if (dist < 32) { this.runCoins += 1; AudioSystem.playSfx('coin'); this.coins.splice(i, 1); continue; }
-                if (c.x < -50) this.coins.splice(i, 1);
-            }
-
-            for (let i = this.obstacles.length - 1; i >= 0; i--) {
-                const ob = this.obstacles[i];
-                if (ob.type === 'pinwheel') {
-                    ob.x -= spd * 1.15 * dt; ob.rot += dt * 4;
-                    if (this.dashTimer <= 0 && Math.hypot(this.player.x - ob.x, this.player.y - ob.y) < ob.r + 10) { this.finishRun(false); return; }
-                } else {
-                    ob.x -= spd * dt;
-                    const cx = Math.max(ob.x, Math.min(this.player.x, ob.x + ob.w));
-                    const cy = Math.max(ob.y, Math.min(this.player.y, ob.y + ob.h));
-                    if (this.dashTimer <= 0 && Math.hypot(this.player.x - cx, this.player.y - cy) < 12) { this.finishRun(false); return; }
-                }
-                if (ob.x < -100) this.obstacles.splice(i, 1);
-            }
-
-            document.getElementById('hud-score').textContent = `${Math.floor(this.dist)}m`;
-            document.getElementById('hud-level-tag').textContent = `Lv.${this.level}/100`;
-            document.getElementById('boost-fill').style.width = `${this.boost * 100}%`;
-            const mb = document.getElementById('hud-magnet-badge');
-            mb.classList.toggle('hidden', this.magnetTimer <= 0);
-            document.getElementById('hud-magnet-sec').textContent = `${Math.ceil(this.magnetTimer)}s`;
-        },
-        drawMagnet(m) {
-            ctx.save();
-            ctx.translate(m.x, m.y + Math.sin(m.phase) * 5);
-            // Pulsing attraction rings
-            const ringR = 26 + ((this.elapsed * 26) % 24);
-            ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(0, 0, ringR, 0, Math.PI * 2); ctx.stroke();
-
-            // U-shaped magnet
-            ctx.lineWidth = 9; ctx.lineCap = 'round';
-            ctx.strokeStyle = '#ef4444';
-            ctx.beginPath(); ctx.arc(0, 0, 14, Math.PI * 0.15, Math.PI * 0.85, true); ctx.stroke();
-            ctx.fillStyle = '#e2e8f0';
-            ctx.fillRect(-17, 2, 7, 8);
-            ctx.fillRect(10, 2, 7, 8);
-            ctx.restore();
-        },
-        drawCoin(c) {
-            ctx.save();
-            ctx.translate(c.x, c.y + Math.sin(c.phase) * 4);
-            ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.clip();
-            if (myFaceToken.complete && myFaceToken.naturalWidth > 0) {
-                ctx.drawImage(myFaceToken, -c.r, -c.r, c.r * 2, c.r * 2);
-            } else {
-                ctx.fillStyle = '#f59e0b'; ctx.fillRect(-c.r, -c.r, c.r * 2, c.r * 2);
-            }
-            ctx.restore();
-        },
-        render() {
-            const g = ctx.createLinearGradient(0, 0, 0, this.height);
-            g.addColorStop(0, '#38bdf8'); g.addColorStop(0.65, '#bae6fd'); g.addColorStop(1, '#fef08a');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, this.width, this.height);
-
-            // Layered paper mountains
-            ctx.fillStyle = '#7dd3fc';
-            ctx.beginPath(); ctx.moveTo(0, this.height - 46); ctx.lineTo(this.width * 0.25, this.height - 190); ctx.lineTo(this.width * 0.55, this.height - 46); ctx.fill();
-            ctx.fillStyle = '#0284c7';
-            ctx.beginPath(); ctx.moveTo(this.width * 0.45, this.height - 46); ctx.lineTo(this.width * 0.78, this.height - 165); ctx.lineTo(this.width, this.height - 46); ctx.fill();
-
-            for (const m of this.magnets) this.drawMagnet(m);
-            for (const c of this.coins) this.drawCoin(c);
-
-            for (const ob of this.obstacles) {
-                if (ob.type === 'pinwheel') {
-                    ctx.save(); ctx.translate(ob.x, ob.y); ctx.rotate(ob.rot);
-                    ctx.fillStyle = '#e11d48';
-                    for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24, -7); ctx.lineTo(14, 7); ctx.fill(); }
-                    ctx.restore();
-                } else {
-                    ctx.fillStyle = '#f8fafc'; ctx.fillRect(ob.x, ob.y, ob.w * 0.5, ob.h);
-                    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(ob.x + ob.w * 0.5, ob.y, ob.w * 0.5, ob.h);
-                }
-            }
-
-            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, this.height - 46, this.width, 46);
-
-            if (this.state === 'PLAYING' || this.state === 'PAUSED') {
-                ctx.save(); ctx.translate(this.player.x, this.player.y); ctx.rotate(this.player.angle);
-                if (this.magnetTimer > 0) {
-                    ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.arc(0, 0, 30 + Math.sin(this.elapsed * 12) * 4, 0, Math.PI * 2); ctx.stroke();
-                }
-                ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(-22, -2); ctx.lineTo(26, 0); ctx.lineTo(-14, 14); ctx.closePath(); ctx.fill();
-                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(-22, -2); ctx.lineTo(26, 0); ctx.lineTo(-10, 4); ctx.closePath(); ctx.fill();
-                ctx.restore();
-            }
-
-            for (const s of this.shards) {
-                ctx.save(); ctx.globalAlpha = Math.max(0, s.life); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
-                ctx.fillStyle = s.color; ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
-                ctx.restore();
-            }
-        },
-        loop(now) {
-            const dt = Math.min(0.05, (now - this.lastTime) / 1000);
-            this.lastTime = now;
-            this.update(dt);
-            this.render();
-            requestAnimationFrame(t => this.loop(t));
-        }
-    };
-
-    window.addEventListener('DOMContentLoaded', () => Game.init());
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const defaultState={coins:0,gems:0,level:1,xp:0,unlocked:1,muted:false,music:true,sfx:true,owned:[],selected:'paper',daily:'',best:0,missions:0};
+let state;try{state={...defaultState,...JSON.parse(localStorage.getItem('devGameSave')||'{}')}}catch(e){state={...defaultState}}
+const save=()=>{localStorage.setItem('devGameSave',JSON.stringify(state));refresh()};
+function refresh(){$('coins').textContent=state.coins;$('gems').textContent=state.gems;$('playerLv').textContent=state.level;$('xp').textContent=state.xp;$('currentLevel').textContent=state.unlocked;$('gLevel').textContent=state.unlocked;drawLevels()}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',1800)}
+function drawLevels(){let el=$('levels');el.innerHTML='';for(let n=1;n<=5;n++){let b=document.createElement('button');b.className='level '+(n<=state.unlocked?'unlocked':'');b.innerHTML=`<small>${n<=state.unlocked?'✦':'🔒'}</small>LEVEL<br>${n}<span class="stars">${n<state.unlocked?'★★★':n===state.unlocked?'★☆☆':'☆☆☆'}</span>`;b.onclick=()=>{if(n<=state.unlocked){state.unlocked=n;refresh();toast('LEVEL '+n+' SELECTED')}else toast('पहले पिछला level पूरा करो!')};el.append(b)}}
+let audio=null,osc=null,bgmTimer=null;
+function ctx(){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();return audio}
+function beep(freq=500,dur=.09,type='sine',vol=.05){if(!state.sfx)return;try{let c=ctx(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur)}catch(e){}}
+function startMusic(){if(!state.music||bgmTimer)return;try{let c=ctx(),notes=[261.6,329.6,392,523.2,392,329.6,293.7,349.2];let i=0;bgmTimer=setInterval(()=>{if(!state.music)return;let o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=notes[i++%notes.length];g.gain.value=.018;o.connect(g);g.connect(c.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.32);o.stop(c.currentTime+.34)},380)}catch(e){}}
+function stopMusic(){clearInterval(bgmTimer);bgmTimer=null}
+function openPanel(type){beep(620);let title='',body='',actions=[];
+const btn=(label,fn)=>actions.push([label,fn]);
+if(type==='settings'){title='SETTINGS';body=`<p>🎵 Background Music <b>${state.music?'ON':'OFF'}</b></p><p>🔊 Touch & Game Sounds <b>${state.sfx?'ON':'OFF'}</b></p>`;btn('Music ON/OFF',()=>{state.music=!state.music;state.music?startMusic():stopMusic();save();openPanel('settings')});btn('Sound ON/OFF',()=>{state.sfx=!state.sfx;save();openPanel('settings')});btn('Reset Progress',()=>{if(confirm('सारा गेम progress reset करें?')){localStorage.removeItem('devGameSave');location.reload()}})}
+if(type==='shop'){title='GLIDER SHOP';body=`<p>अपना paper glider चुनो। हर glider का अपना style है।</p><p>🪙 Balance: ${state.coins}</p><div>🛩️ Classic — Free<br>⚡ Neon Glider — 100 coins<br>🔥 Fire Glider — 250 coins<br>🌌 Galaxy Glider — 5 gems</div>`;[['Classic','paper',0],['Neon','neon',100],['Fire','fire',250],['Galaxy','galaxy',-1]].forEach(([n,id,c])=>btn(state.owned.includes(id)||id==='paper'?'SELECT '+n:'BUY '+n,()=>{if(state.owned.includes(id)||id==='paper'){state.selected=id;toast(n+' selected')}else if(c===-1){if(state.gems>=5){state.gems-=5;state.owned.push(id);state.selected=id}else toast('5 gems चाहिए')}else if(state.coins>=c){state.coins-=c;state.owned.push(id);state.selected=id;toast('New glider unlocked!')}else toast('Coins कम हैं');save();openPanel('shop')}))}
+if(type==='wallet'||type==='free'){title='DEV PODDAR COIN';body='<p>Daily free gift: collect 50 coins. Your coins are saved on this device.</p>';btn('COLLECT +50',()=>{let today=new Date().toDateString();if(state.daily===today)toast('आज का gift ले चुके हो!');else{state.daily=today;state.coins+=50;save();toast('+50 COINS COLLECTED')}openPanel('free')})}
+if(type==='spin'){title='LUCKY SPIN';body='<p>Spin once per visit for a surprise reward!</p><div style="font-size:70px">🎡</div>';btn('SPIN NOW',()=>{let prizes=[10,20,30,50,100];let p=prizes[Math.floor(Math.random()*prizes.length)];state.coins+=p;save();toast('YOU WON '+p+' COINS!');openPanel('spin')})}
+if(type==='missions'){title='MISSIONS';body=`<p>Daily Mission: Play one level.</p><div class="meter"><i style="width:${state.missions?100:0}%"></i></div><p>${state.missions?'COMPLETED':'0 / 1'} · Reward +50 coins</p>`;btn('CLAIM REWARD',()=>{if(state.missions){state.missions=0;state.coins+=50;save();toast('+50 COINS')}else toast('पहले एक level खेलो');openPanel('missions')})}
+if(type==='rewards'){title='DAILY REWARDS';body='<p>🎁 Welcome reward</p><h1 style="color:#ffd43b">+50 COINS</h1>';btn('COLLECT',()=>{state.coins+=50;save();toast('Reward collected!');openPanel('rewards')})}
+if(type==='achievements'){title='ACHIEVEMENTS';body=`<p>🏅 First Flight: ${state.best>0?'UNLOCKED':'LOCKED'}</p><p>🪙 Coin Hunter: ${state.coins>=100?'UNLOCKED':'Collect 100 coins'}</p><p>🌟 Level Master: ${state.unlocked>=5?'UNLOCKED':'Reach level 5'}</p>`}
+if(type==='map'){title='MAP CONTROLS';body='<p>Map is fitted to your screen. Choose any unlocked level. More worlds unlock as you progress.</p>';btn('FIT MAP',()=>{drawLevels();toast('MAP FIT TO SCREEN')})}
+$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modalActions').innerHTML='';actions.forEach(([l,f])=>{let b=document.createElement('button');b.textContent=l;b.onclick=f;$('modalActions').append(b)});let close=document.createElement('button');close.textContent='CLOSE';close.onclick=closePanel;$('modalActions').append(close);$('modal').style.display='flex'}
+function closePanel(){$('modal').style.display='none'}
+let running=false,raf=0,score=0,coinsRun=0,planeY=0,vy=0,obstacles=[],collectibles=[],last=0,spawn=0,world=0,pressed={};
+const canvas=$('gameCanvas'),g=canvas.getContext('2d');
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',resize);resize();
+function startGame(){closePanel();startMusic();beep(800,.2);$('game').style.display='block';running=true;score=0;coinsRun=0;planeY=innerHeight*.48;vy=0;obstacles=[];collectibles=[];spawn=0;last=performance.now();$('score').textContent=0;$('gCoins').textContent=0;raf=requestAnimationFrame(loop)}
+function pauseGame(){running=false;cancelAnimationFrame(raf);$('modalTitle').textContent='PAUSED';$('modalBody').innerHTML='<p>Take a breath, pilot!</p>'; $('modalActions').innerHTML='';[['RESUME',()=>{closePanel();running=true;last=performance.now();raf=requestAnimationFrame(loop)}],['HOME',()=>{closePanel();$('game').style.display='none'}]].forEach(([t,f])=>{let b=document.createElement('button');b.textContent=t;b.onclick=f;$('modalActions').append(b)});$('modal').style.display='flex'}
+function endGame(win){running=false;cancelAnimationFrame(raf);if(win){state.coins+=coinsRun+30;state.xp+=40;state.missions=1;if(state.xp>=100){state.xp-=100;state.level++}if(state.unlocked<100)state.unlocked=Math.min(100,state.unlocked+1);state.best=Math.max(state.best,score);save();beep(900,.4,'triangle',.1)}else{state.coins+=coinsRun;save();beep(120,.3,'sawtooth')}$('game').style.display='none';$('modalTitle').textContent=win?'LEVEL COMPLETE!':'FLIGHT OVER';$('modalBody').innerHTML=`<p>Score: <b>${score}</b> · Coins collected: <b>${coinsRun}</b></p><h1 style="color:#ffd43b">${win?'+30 BONUS COINS':''}</h1><p>${win?'Great flying, pilot! Next level unlocked.':'Good try! Upgrade your glider and fly again.'}</p>`;$('modalActions').innerHTML='';[['PLAY AGAIN',()=>{closePanel();startGame()}],['HOME',closePanel]].forEach(([t,f])=>{let b=document.createElement('button');b.textContent=t;b.onclick=f;$('modalActions').append(b)});$('modal').style.display='flex'}
+function drawPlane(x,y){g.save();g.translate(x,y);g.rotate(Math.max(-.35,Math.min(.35,vy*.04)));let color=state.selected==='fire'?'#ff8732':state.selected==='neon'?'#32f3ff':state.selected==='galaxy'?'#b99cff':'#fff';g.fillStyle=color;g.strokeStyle='#18345a';g.lineWidth=3;g.beginPath();g.moveTo(-25,0);g.lineTo(22,-13);g.lineTo(9,0);g.lineTo(22,13);g.closePath();g.fill();g.stroke();g.restore()}
+function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;let w=innerWidth,h=innerHeight;world+=dt;score+=Math.floor(dt);$('score').textContent=score;vy+=(pressed.up?-.42:pressed.down?.42:.06)*dt;vy*=Math.pow(.97,dt);planeY+=vy*dt*4;if(planeY<70||planeY>h-80){endGame(false);return}
+spawn+=dt;if(spawn>65){spawn=0;let gapY=100+Math.random()*(h-200);obstacles.push({x:w+30,y:gapY,r:24+Math.random()*10});if(Math.random()>.25)collectibles.push({x:w+100,y:80+Math.random()*(h-160),r:13})}
+g.clearRect(0,0,w,h);let grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#48bdf7');grad.addColorStop(.65,'#c7f3ff');grad.addColorStop(1,'#248c50');g.fillStyle=grad;g.fillRect(0,0,w,h);
+g.fillStyle='#ffffff88';for(let i=0;i<7;i++){let x=(i*210-world*2%(w+250)+w+250)%(w+250);g.beginPath();g.ellipse(x,90+i%3*75,55,15,0,0,Math.PI*2);g.fill()}
+g.fillStyle='#297c42';g.beginPath();g.moveTo(0,h*.8);for(let x=0;x<=w;x+=30)g.lineTo(x,h*.72+Math.sin(x*.009+world*.025)*35);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+obstacles.forEach(o=>{o.x-=4*dt;g.fillStyle='#6b513c';g.strokeStyle='#e3b77b';g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,o.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#a7e7ff';g.fillRect(o.x-4,o.y-o.r-8,8,16);if(Math.hypot(o.x-90,o.y-planeY)<o.r+13){endGame(false)}});obstacles=obstacles.filter(o=>o.x>-50);
+collectibles.forEach(c=>{c.x-=4*dt;g.fillStyle='#ffcf25';g.strokeStyle='#fff5a0';g.lineWidth=3;g.beginPath();g.arc(c.x,c.y,c.r,0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#9b5800';g.font='bold 16px sans-serif';g.fillText('$',c.x-5,c.y+6);if(Math.hypot(c.x-90,c.y-planeY)<c.r+18){c.got=true;coinsRun++;$('gCoins').textContent=coinsRun;beep(1000,.08,'sine',.035)}});collectibles=collectibles.filter(c=>c.x>-30&&!c.got);
+drawPlane(90,planeY);if(score>=900){endGame(true);return}raf=requestAnimationFrame(loop)}
+function bindHold(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();pressed[key]=true;beep(380,.05)});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>pressed[key]=false))}
+bindHold('up','up');bindHold('down','down');addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key===' ')pressed.up=true;if(e.key==='ArrowDown')pressed.down=true});addEventListener('keyup',e=>{pressed.up=false;pressed.down=false});
+refresh();if(state.music)startMusic();document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pauseGame()});
 })();
-</script>
-</body>
-</html>
+</script></body></html>
